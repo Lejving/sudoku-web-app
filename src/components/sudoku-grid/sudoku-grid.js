@@ -16,7 +16,7 @@ import SudokuCellCover from './sudoku-cell-cover';
 import GridLines from './grid-lines.js';
 
 
-function layerCellBackgrounds ({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking}) {
+function layerCellBackgrounds ({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, showColors}) {
     return cells.map((cell, i) => {
         const cellDim = dim.cell[i];
         return (
@@ -26,6 +26,7 @@ function layerCellBackgrounds ({cells, cellSize, dim, matchDigit, showPencilmark
                 cellSize={cellSize}
                 matchDigit={matchDigit}
                 showPencilmarks={showPencilmarks}
+                showColors={showColors}
                 simplePencilMarking={simplePencilMarking}
             />
         );
@@ -84,8 +85,8 @@ function layerCellPaused ({cells, cellSize, dim}) {
     });
 }
 
-function cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection}) {
-    const backgrounds = layerCellBackgrounds({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking});
+function cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors}) {
+    const backgrounds = layerCellBackgrounds({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, showColors});
     const selectionOutline = outlineSelection
         ? layerSelectionOutline({cells, dim})
         : null;
@@ -141,7 +142,7 @@ function useCellTouch (inputHandler) {
 }
 
 
-function SudokuGrid({grid, gridId, dimensions, isPaused, mouseDownHandler, mouseOverHandler, inputHandler}) {
+function SudokuGrid({grid, gridId, dimensions, isPaused, mouseDownHandler, mouseOverHandler, inputHandler, showColors = true}) {
     const cellSize = 100;
     const marginSize = 50;
     const fontSize = 72;
@@ -155,7 +156,7 @@ function SudokuGrid({grid, gridId, dimensions, isPaused, mouseDownHandler, mouse
     const cells = grid.get('cells').toArray();
     const cellContents = isPaused
         ? layerCellPaused({cells, cellSize, dim})
-        : cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection});
+        : cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors});
     const cellCovers = layerCellCovers({cells, cellSize, dim, mouseDownHandler, mouseOverHandler});
     const rawTouchHandler = useCellTouch(inputHandler);
     const selectionClass = outlineSelection ? 'selection-style-outline' : 'selection-style-solid';

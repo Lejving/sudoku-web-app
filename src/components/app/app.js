@@ -485,6 +485,8 @@ function getDimensions(winSize) {
 
 function App() {
     const [grid, setGrid] = useState(initialGridFromURL);
+    const [showColors, setShowColors] = useState(true);
+    const toggleColors = useCallback(() => setShowColors(visible => !visible), []);
     const settings = grid.get('settings');
     let showTimer = settings[SETTINGS.showTimer];
     const intervalStartTime = grid.get('intervalStartTime');
@@ -592,11 +594,14 @@ function App() {
                 menuHandler={menuHandler}
                 pauseHandler={pauseHandler}
                 initialDigits={grid.get('initialDigits')}
+                showColors={showColors}
+                toggleColors={toggleColors}
             />
             <div className="ui-elements">
                 <SudokuGrid
                     grid={grid}
                     gridId="main-grid"
+                    showColors={showColors}
                     dimensions={dimensions}
                     isPaused={!!pausedAt}
                     mouseDownHandler={mouseDownHandler}

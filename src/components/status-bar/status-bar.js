@@ -3,6 +3,7 @@ import MenuButton from '../buttons/menu-button';
 import SettingsButton from '../buttons/settings-button';
 import HintButton from '../buttons/hint-button';
 import FullscreenButton from '../buttons/fullscreen-button';
+import ToggleColorsButton from '../buttons/toggle-colors-button';
 
 
 import './status-bar.css';
@@ -24,7 +25,7 @@ function SiteLink () {
 
 function StatusBar ({
     showTimer, startTime, intervalStartTime, endTime, pausedAt, hintsUsedCount,
-    showPencilmarks, menuHandler, pauseHandler, initialDigits
+    showPencilmarks, menuHandler, pauseHandler, initialDigits, showColors, toggleColors
 }) {
     const timer = showTimer
         ? (
@@ -43,6 +44,7 @@ function StatusBar ({
             <SiteLink />
             {timer}
             <div className="status-bar-buttons">
+                <ToggleColorsButton showColors={showColors} onToggle={toggleColors} />
                 <FullscreenButton />
                 <HintButton menuHandler={menuHandler} />
                 <SettingsButton menuHandler={menuHandler} />
