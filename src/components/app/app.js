@@ -533,6 +533,7 @@ function App() {
         }
     }, []);
     const pauseHandler = useCallback(() => pauseTimer(setGrid), []);
+    const toggleUndoLock = useCallback(() => setGrid(grid => modelHelpers.toggleUndoLock(grid)), []);
     const tallyHandler = useCallback(digit => setGrid(grid => modelHelpers.toggleMatchDigit(grid, digit)), []);
 
     useEffect(
@@ -614,6 +615,10 @@ function App() {
                 highlightMode={highlightMode}
                 cycleHighlightMode={cycleHighlightMode}
                 colorPreset={colorPreset}
+                undoLockDepth={grid.get('undoLockDepth')}
+                undoDepth={grid.get('undoList').size}
+                toggleUndoLock={toggleUndoLock}
+                undoLockDisabled={!!pausedAt || modalActive || solved}
             />
             <div className="ui-elements">
                 <SudokuGrid

@@ -87,3 +87,18 @@
     left: 0;
     top: 0;
 }
+
+.status-bar #undo-lock-button {
+    color: var(--status-bar-text-color);
+}
+.status-bar #undo-lock-button[aria-pressed="true"] {
+    opacity: 1;
+    color: #155eb0;
+    background: var(--status-bar-button-hover-color);
+}
+.dark .status-bar #undo-lock-button[aria-pressed="true"] {
+    color: #acddfb;
+}
+.status-bar #undo-lock-button:disabled {
+    opacity: 0.3;
+}

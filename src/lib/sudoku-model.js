@@ -722,12 +722,23 @@ export const modelHelpers = {
         }
     },
 
+    toggleUndoLock: (grid) => {
+        if (actionsBlocked(grid) || grid.get('pausedAt')) return grid;
+        const depth = grid.get('undoLockDepth');
+        grid = Number.isInteger(depth)
+            ? grid.delete('undoLockDepth')
+            : grid.set('undoLockDepth', grid.get('undoList').size);
+        modelHelpers.notifyPuzzleStateChange(grid);
+        return grid;
+    },
+
     undoOneAction: (grid) => {
+        const undoList = grid.get('undoList');
+        const lockDepth = grid.get('undoLockDepth');
+        if (actionsBlocked(grid) || undoList.size <= (Number.isInteger(lockDepth) ? lockDepth : 0)) {
+            return grid;
+        }
         return modelHelpers.retainSelection(grid, (grid) => {
-            const undoList = grid.get('undoList');
-            if (actionsBlocked(grid) || undoList.size < 1) {
-                return grid;
-            }
             const beforeUndo = grid.get('currentSnapshot');
             const snapshot = undoList.last();
             grid = modelHelpers.restoreSnapshot(grid, snapshot)
@@ -1136,6 +1147,7 @@ export const modelHelpers = {
                 elapsedTime: elapsedTime,
                 undoList: grid.get('undoList').toArray(),
                 redoList: grid.get('redoList').toArray(),
+                undoLockDepth: grid.get('undoLockDepth'),
                 currentSnapshot: currentSnapshot,
                 hintsUsed: grid.get('hintsUsed').toArray(),
                 lastUpdatedTime: Date.now(),
@@ -1217,6 +1229,11 @@ export const modelHelpers = {
             pausedAt: undefined,
             modalState: undefined,
         });
+        // Older saved puzzles have no lock. Reject invalid saved boundaries.
+        const depth = puzzleState.undoLockDepth;
+        grid = Number.isInteger(depth) && depth >= 0 && depth <= grid.get('undoList').size
+            ? grid.set('undoLockDepth', depth)
+            : grid.delete('undoLockDepth');
         grid = modelHelpers.setGivenDigits(grid, initialDigits, {fromPuzzleState: true});
         grid = modelHelpers.restoreSnapshot(grid, currentSnapshot);
         grid = modelHelpers.checkCompletedDigits(grid);
@@ -1272,6 +1289,8 @@ export const modelHelpers = {
             })
         }
         const emptySnapshot = '';
+        const hadUndoLock = Number.isInteger(grid.get('undoLockDepth'));
+        grid = grid.delete('undoLockDepth');
         grid = modelHelpers.restoreSnapshot(grid, emptySnapshot)
             .merge({
                 'undoList': List(),
@@ -1282,7 +1301,9 @@ export const modelHelpers = {
                 'inputMode': 'digit',
                 'hintsUsed': emptySet,
             });
-        return modelHelpers.checkCompletedDigits(grid);
+        grid = modelHelpers.checkCompletedDigits(grid);
+        if (hadUndoLock) modelHelpers.notifyPuzzleStateChange(grid);
+        return grid;
     },
 
     applyHint: (grid, hint) => {
