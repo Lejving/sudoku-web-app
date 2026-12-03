@@ -4,6 +4,7 @@ import SettingsButton from '../buttons/settings-button';
 import HintButton from '../buttons/hint-button';
 import FullscreenButton from '../buttons/fullscreen-button';
 import ToggleColorsButton from '../buttons/toggle-colors-button';
+import HighlightModeButton from '../buttons/highlight-mode-button';
 
 
 import './status-bar.css';
@@ -25,7 +26,7 @@ function SiteLink () {
 
 function StatusBar ({
     showTimer, startTime, intervalStartTime, endTime, pausedAt, hintsUsedCount,
-    showPencilmarks, menuHandler, pauseHandler, initialDigits, showColors, toggleColors
+    showPencilmarks, menuHandler, pauseHandler, initialDigits, showColors, toggleColors, highlightMode, cycleHighlightMode
 }) {
     const timer = showTimer
         ? (
@@ -45,6 +46,7 @@ function StatusBar ({
             {timer}
             <div className="status-bar-buttons">
                 <ToggleColorsButton showColors={showColors} onToggle={toggleColors} />
+                <HighlightModeButton mode={highlightMode} onCycle={cycleHighlightMode} />
                 <FullscreenButton />
                 <HintButton menuHandler={menuHandler} />
                 <SettingsButton menuHandler={menuHandler} />

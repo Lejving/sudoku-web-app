@@ -1,4 +1,4 @@
-export default function SudokuCellDigit({cell, dim, fontSize}) {
+export default function SudokuCellDigit({cell, dim, fontSize, emphasizedDigit}) {
     const digit = cell.get('digit');
     if (digit === '0') {
         return null;
@@ -9,6 +9,9 @@ export default function SudokuCellDigit({cell, dim, fontSize}) {
     }
     if (cell.get('errorMessage') !== undefined) {
         classes.push('error');
+    }
+    else if (digit === emphasizedDigit) {
+        classes.push('match-digit-emphasis');
     }
     return (
         <text

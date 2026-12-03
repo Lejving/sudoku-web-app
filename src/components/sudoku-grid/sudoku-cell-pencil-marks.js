@@ -1,6 +1,6 @@
 const allDigits = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
-function SudokuCellOuterPencilMarks({cell, dim, cellSize, offsets}) {
+function SudokuCellOuterPencilMarks({cell, dim, cellSize, offsets, emphasizedDigit}) {
     const pm = cell.get('outerPencils');
     if (cell.get('digit') !== '0' || pm.size === 0) {
         return null;
@@ -17,6 +17,7 @@ function SudokuCellOuterPencilMarks({cell, dim, cellSize, offsets}) {
                     x={dim.x + offset.x}
                     y={dim.y + offset.y}
                     fontSize={fontSize}
+                    className={d === emphasizedDigit ? 'match-digit-emphasis' : undefined}
                     textAnchor="middle"
                 >
                     {d}
@@ -26,7 +27,7 @@ function SudokuCellOuterPencilMarks({cell, dim, cellSize, offsets}) {
     return <g className="outer-pencil">{marks}</g>;
 }
 
-function SudokuCellInnerPencilMarks({cell, dim, cellSize}) {
+function SudokuCellInnerPencilMarks({cell, dim, cellSize, emphasizedDigit}) {
     const pm = cell.get('innerPencils');
     if (cell.get('digit') !== '0' || pm.size === 0) {
         return null;
@@ -41,12 +42,14 @@ function SudokuCellInnerPencilMarks({cell, dim, cellSize}) {
             fontSize={fontSize}
             textAnchor="middle"
         >
-            {digits}
+            {emphasizedDigit && digits.includes(emphasizedDigit)
+                ? digits.split('').map(d => <tspan key={d} className={d === emphasizedDigit ? 'match-digit-emphasis' : undefined}>{d}</tspan>)
+                : digits}
         </text>
     );
 }
 
-function SudokuCellSimplePencilMarks({cell, dim, cellSize, offsets}) {
+function SudokuCellSimplePencilMarks({cell, dim, cellSize, offsets, emphasizedDigit}) {
     const pm = cell.get('innerPencils');
     if (cell.get('digit') !== '0' || pm.size === 0) {
         return null;
@@ -62,6 +65,7 @@ function SudokuCellSimplePencilMarks({cell, dim, cellSize, offsets}) {
                     x={dim.x + offset.x}
                     y={dim.y + offset.y}
                     fontSize={fontSize}
+                    className={d === emphasizedDigit ? 'match-digit-emphasis' : undefined}
                     textAnchor="middle"
                 >
                     {d}
@@ -71,14 +75,14 @@ function SudokuCellSimplePencilMarks({cell, dim, cellSize, offsets}) {
     return <g className="outer-pencil">{marks}</g>;
 }
 
-export default function SudokuCellPencilMarks({simplePencilMarking, cell, dim, cellSize, pencilOffsets}) {
+export default function SudokuCellPencilMarks({simplePencilMarking, cell, dim, cellSize, pencilOffsets, emphasizedDigit}) {
     if (simplePencilMarking) {
-        return <SudokuCellSimplePencilMarks cell={cell} dim={dim} cellSize={cellSize} offsets={pencilOffsets}/>
+        return <SudokuCellSimplePencilMarks cell={cell} dim={dim} cellSize={cellSize} offsets={pencilOffsets} emphasizedDigit={emphasizedDigit}/>
     }
     else {
         return <>
-            <SudokuCellOuterPencilMarks cell={cell} dim={dim} cellSize={cellSize} offsets={pencilOffsets}/>
-            <SudokuCellInnerPencilMarks cell={cell} dim={dim} cellSize={cellSize} />
+            <SudokuCellOuterPencilMarks cell={cell} dim={dim} cellSize={cellSize} offsets={pencilOffsets} emphasizedDigit={emphasizedDigit}/>
+            <SudokuCellInnerPencilMarks cell={cell} dim={dim} cellSize={cellSize} emphasizedDigit={emphasizedDigit} />
         </>;
     }
 }

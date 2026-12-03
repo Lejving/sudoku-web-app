@@ -180,3 +180,54 @@ text.inner-pencil,
     70%  { fill: #ffff9a; }
     to   { fill: var(--solved-fill-color); }
 }
+
+/* Number-match styles are independent of manual cell colors. */
+.sudoku-grid {
+    --match-accent: #103b9e;
+    --match-strong-fill: #2864d18c;
+    --match-digit-ink: #102b73;
+    --match-digit-halo: #ffffff;
+}
+.dark .sudoku-grid {
+    --match-accent: #b9d1ff;
+    --match-strong-fill: #031c52e6;
+    --match-digit-ink: #ffffff;
+    --match-digit-halo: #102b73;
+}
+
+.sudoku-app:not(.solved) .sudoku-grid:is(.highlight-border, .highlight-corners, .highlight-digit, .highlight-border-digit, .highlight-dim) .matched:not(.error) .cell-select-match-overlay {
+    fill: transparent;
+}
+.sudoku-app:not(.solved) .sudoku-grid.selection-style-solid:is(.highlight-border, .highlight-corners, .highlight-digit, .highlight-border-digit, .highlight-dim) .selected.matched:not(.error) .cell-select-match-overlay {
+    fill: var(--selected-fill-color);
+}
+.sudoku-app:not(.solved) .highlight-strong .matched:not(.error) .cell-select-match-overlay {
+    fill: var(--match-strong-fill);
+}
+.sudoku-app:not(.solved) .highlight-strong.selection-style-solid .selected.matched:not(.error) .cell-select-match-overlay {
+    fill: var(--selected-matched-fill-color);
+}
+.match-border, .match-corners {
+    fill: none;
+    stroke: var(--match-accent);
+    stroke-width: 6;
+    pointer-events: none;
+}
+.sudoku-app.solved .match-border,
+.sudoku-app.solved .match-corners,
+.sudoku-app.solved .match-dim-overlay {
+    display: none;
+}
+.sudoku-app:not(.solved) .sudoku-grid .match-digit-emphasis {
+    fill: var(--match-digit-ink);
+    stroke: var(--match-digit-halo);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
+    font-weight: bold;
+}
+.match-dim-overlay {
+    fill: var(--background-color);
+    opacity: 0.72;
+    pointer-events: none;
+}

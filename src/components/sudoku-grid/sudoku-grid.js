@@ -7,7 +7,7 @@ import { SETTINGS } from '../../lib/sudoku-model.js';
 import calculateGridDimensions from './grid-dimensions';
 
 import SudokuCellPaused from './sudoku-cell-paused';
-import SudokuCellBackground from './sudoku-cell-background';
+import SudokuCellBackground, { cellMatchesDigit } from './sudoku-cell-background';
 import SudokuCellRegionOutline from './sudoku-cell-region-outline'
 import SudokuCellPencilMarks from './sudoku-cell-pencil-marks';
 import SudokuCellDigit from './sudoku-cell-digit';
@@ -16,7 +16,7 @@ import SudokuCellCover from './sudoku-cell-cover';
 import GridLines from './grid-lines.js';
 
 
-function layerCellBackgrounds ({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, showColors}) {
+function layerCellBackgrounds ({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, showColors, highlightMode}) {
     return cells.map((cell, i) => {
         const cellDim = dim.cell[i];
         return (
@@ -27,6 +27,7 @@ function layerCellBackgrounds ({cells, cellSize, dim, matchDigit, showPencilmark
                 matchDigit={matchDigit}
                 showPencilmarks={showPencilmarks}
                 showColors={showColors}
+                highlightMode={highlightMode}
                 simplePencilMarking={simplePencilMarking}
             />
         );
@@ -44,7 +45,7 @@ function layerSelectionOutline({cells, dim}) {
     );
 }
 
-function layerCellPencilMarks ({simplePencilMarking, cells, cellSize, dim}) {
+function layerCellPencilMarks ({simplePencilMarking, cells, cellSize, dim, emphasizedDigit}) {
     const pencilOffsets = simplePencilMarking ? dim.simplePencilOffsets : dim.outerPencilOffsets;
     return cells.map((cell, i) => {
         const cellDim = dim.cell[i];
@@ -54,14 +55,15 @@ function layerCellPencilMarks ({simplePencilMarking, cells, cellSize, dim}) {
             dim={cellDim}
             cellSize={cellSize}
             pencilOffsets={pencilOffsets}
+            emphasizedDigit={emphasizedDigit}
         />;
     });
 }
 
-function layerCellDigits ({cells, dim}) {
+function layerCellDigits ({cells, dim, emphasizedDigit}) {
     return cells.map((cell, i) => {
         const cellDim = dim.cell[i];
-        return <SudokuCellDigit key={`dig${i}`} cell={cell} dim={cellDim} fontSize={dim.fontSize} />;
+        return <SudokuCellDigit key={`dig${i}`} cell={cell} dim={cellDim} fontSize={dim.fontSize} emphasizedDigit={emphasizedDigit} />;
     });
 }
 
@@ -85,18 +87,28 @@ function layerCellPaused ({cells, cellSize, dim}) {
     });
 }
 
-function cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors}) {
-    const backgrounds = layerCellBackgrounds({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, showColors});
+function cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors, highlightMode}) {
+    const backgrounds = layerCellBackgrounds({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, showColors, highlightMode});
+    const emphasizedDigit = ['digit', 'border-digit'].includes(highlightMode) ? matchDigit : undefined;
     const selectionOutline = outlineSelection
         ? layerSelectionOutline({cells, dim})
         : null;
-    const pencilMarks = showPencilmarks ? layerCellPencilMarks({simplePencilMarking, cells, cellSize, dim}) : [];
-    const digits      = layerCellDigits({cells, cellSize, dim});
+    const pencilMarks = showPencilmarks ? layerCellPencilMarks({simplePencilMarking, cells, cellSize, dim, emphasizedDigit}) : [];
+    const digits      = layerCellDigits({cells, dim, emphasizedDigit});
+    const dimmedCells = highlightMode === 'dim' && /^[1-9]$/.test(matchDigit || '')
+        ? cells.map((cell, i) => {
+            if (cellMatchesDigit(cell, matchDigit, showPencilmarks, simplePencilMarking) ||
+                cell.get('isSelected') || cell.get('errorMessage') !== undefined) return null;
+            return <rect key={`dim${i}`} className="match-dim-overlay"
+                x={dim.cell[i].x} y={dim.cell[i].y} width={cellSize} height={cellSize} />;
+        })
+        : null;
     return <>
         {backgrounds}
         {selectionOutline}
         {pencilMarks}
         {digits}
+        {dimmedCells}
     </>;
 }
 
@@ -142,7 +154,7 @@ function useCellTouch (inputHandler) {
 }
 
 
-function SudokuGrid({grid, gridId, dimensions, isPaused, mouseDownHandler, mouseOverHandler, inputHandler, showColors = true}) {
+function SudokuGrid({grid, gridId, dimensions, isPaused, mouseDownHandler, mouseOverHandler, inputHandler, showColors = true, highlightMode = 'original'}) {
     const cellSize = 100;
     const marginSize = 50;
     const fontSize = 72;
@@ -156,12 +168,12 @@ function SudokuGrid({grid, gridId, dimensions, isPaused, mouseDownHandler, mouse
     const cells = grid.get('cells').toArray();
     const cellContents = isPaused
         ? layerCellPaused({cells, cellSize, dim})
-        : cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors});
+        : cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors, highlightMode});
     const cellCovers = layerCellCovers({cells, cellSize, dim, mouseDownHandler, mouseOverHandler});
     const rawTouchHandler = useCellTouch(inputHandler);
     const selectionClass = outlineSelection ? 'selection-style-outline' : 'selection-style-solid';
     return (
-        <div className={`sudoku-grid ${selectionClass}`}
+        <div className={`sudoku-grid ${selectionClass} highlight-${highlightMode}`}
             id={gridId || null}
             onTouchStart={rawTouchHandler}
             onTouchEnd={rawTouchHandler}

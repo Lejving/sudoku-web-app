@@ -8,6 +8,7 @@ import useWindowSize from '../../lib/use-window-size.js';
 import SvgSprites from '../svg-sprites/svg-sprites';
 import StatusBar from '../status-bar/status-bar';
 import SudokuGrid from '../sudoku-grid/sudoku-grid';
+import { nextHighlightMode } from '../../lib/highlight-modes';
 import VirtualKeyboard from '../virtual-keyboard/virtual-keyboard';
 import SolvedPuzzleOptions from '../solved-puzzle-options/solved-puzzle-options';
 import ModalContainer from '../modal/modal-container';
@@ -486,6 +487,8 @@ function getDimensions(winSize) {
 function App() {
     const [grid, setGrid] = useState(initialGridFromURL);
     const [showColors, setShowColors] = useState(true);
+    const [highlightMode, setHighlightMode] = useState('original');
+    const cycleHighlightMode = useCallback(() => setHighlightMode(nextHighlightMode), []);
     const toggleColors = useCallback(() => setShowColors(visible => !visible), []);
     const settings = grid.get('settings');
     let showTimer = settings[SETTINGS.showTimer];
@@ -596,12 +599,15 @@ function App() {
                 initialDigits={grid.get('initialDigits')}
                 showColors={showColors}
                 toggleColors={toggleColors}
+                highlightMode={highlightMode}
+                cycleHighlightMode={cycleHighlightMode}
             />
             <div className="ui-elements">
                 <SudokuGrid
                     grid={grid}
                     gridId="main-grid"
                     showColors={showColors}
+                    highlightMode={highlightMode}
                     dimensions={dimensions}
                     isPaused={!!pausedAt}
                     mouseDownHandler={mouseDownHandler}
