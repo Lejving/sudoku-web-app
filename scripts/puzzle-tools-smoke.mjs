@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { solvePuzzle, generateXSample, DIAGONALS } from '../src/lib/diagonal-sudoku.js';
+import { techniqueMatches, normalizeTechnique, classicLevel } from '../src/lib/puzzle-search.js';
+import { analyzePuzzle } from '../public/puzzle-analyzer.js';
+
+const classic='000001230123008040804007650765000000000000000000123012300804080400765076500000';
+const standard=solvePuzzle(classic);
+assert.equal(standard.solutions.length,1);
+assert.equal(standard.timedOut,false);
+const complete=solvePuzzle('0'.repeat(81),{diagonal:true,maxSolutions:1});
+assert.equal(complete.solutions.length,1);
+for(const diag of DIAGONALS)assert.equal(new Set(diag.map(i=>complete.solutions[0][i])).size,9);
+assert.equal(solvePuzzle('1'+'0'.repeat(39)+'1'+'0'.repeat(40),{diagonal:true}).solutions.length,0);
+const samples=generateXSample();
+assert.ok(samples.length);
+for(const p of samples)assert.equal(solvePuzzle(p.digits,{diagonal:true}).solutions.length,1);
+assert.ok(techniqueMatches(['X_WING'],{X_WING:'required',SKYSCRAPER:'required'},'random'));
+assert.ok(!techniqueMatches(['X_WING'],{X_WING:'required',SKYSCRAPER:'required'},'strict'));
+assert.ok(!techniqueMatches(['X_WING','UNIQUE_RECTANGLE'],{UNIQUE_RECTANGLE:'excluded'},'surprise'));
+assert.equal(normalizeTechnique('FORCING_NET_VERITY'),'FORCING_NET');
+assert.equal(classicLevel(7),'master');
+assert.ok(Array.isArray(analyzePuzzle('530070000600195000098000060800060003400803001700020006060000280000419005000080079')));
+console.log('Puzzle tools smoke checks passed.');

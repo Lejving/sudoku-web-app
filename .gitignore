@@ -22,3 +22,9 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Build-generated puzzle data and analyzer
+/.puzzle-tools/
+/public/puzzle-bank.json
+/public/puzzle-analyzer.js
+/public/hodoku-license.txt

@@ -24,6 +24,26 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - uses: actions/checkout@v4
+        with:
+          repository: gil/HoDoKu-ts
+          ref: e5b01c91b9dca647a5cf276d69f311a1517c7fcb
+          path: .puzzle-tools/hodoku-ts
+          persist-credentials: false
+      - name: Bundle logical analyzer
+        run: |
+          npx --yes esbuild@0.25.0 scripts/technique-analyzer.js --bundle --platform=browser --format=esm --outfile=public/puzzle-analyzer.js
+          cp .puzzle-tools/hodoku-ts/COPYING public/hodoku-license.txt
+      - name: Verify puzzle tools
+        run: node scripts/puzzle-tools-smoke.mjs
+      - uses: actions/cache@v4
+        id: puzzle-bank
+        with:
+          path: public/puzzle-bank.json
+          key: puzzle-bank-v1-${{ hashFiles('scripts/build-puzzle-bank.mjs', 'scripts/index-worker.mjs', 'scripts/technique-analyzer.js', 'src/lib/puzzle-search.js', 'src/lib/diagonal-sudoku.js', '.github/workflows/pages.yml') }}
+      - name: Build indexed puzzle bank
+        if: steps.puzzle-bank.outputs.cache-hit != 'true'
+        run: node scripts/build-puzzle-bank.mjs
       - run: npm run build
         env:
           CI: 'false'

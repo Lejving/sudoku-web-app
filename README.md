@@ -26,3 +26,19 @@ This software is copyright (c) 2019 Grant McLean <grant@mclean.net.nz> and is
 released as free software under the terms of the GNU Affero General Public
 License (AGPL) version 3 or later.  You may use, copy, modify and share the
 software under the terms of that license.
+
+## Puzzle finder
+The Pages build imports a randomized-order sample of the public-domain
+[SudokuExchange puzzle bank](https://github.com/grantm/sudoku-exchange-puzzle-bank)
+at commit d8c8ebaee0c08c412cfba96af1923dfa61c83317c4. Easy/Medium/Hard use
+the original ratings; Expert is 5.0–6.9 and Master is 7.0+.
+A subset is analyzed using the experimental GPL-3.0-or-later
+[HoDoKu TypeScript port](https://github.com/gil/HoDoKu-ts/tree/e5b01c91b9dca647a5cf276d69f311a1517c7fcb).
+The exact corresponding analyzer source is available at that link;
+the build serves its license as hodoku-license.txt. Technique matches refer
+to a completed logical solver path, not techniques proven unavoidable.
+The app can analyze additional puzzles in a web worker on demand.
+Sudoku X uses a separate diagonal-aware generator, uniqueness solver and
+approximate technique-based grading. The five X tiers are not Sukaku ratings.
+For local development the Pages workflow shows the commands required to
+generate public/puzzle-bank.json and public/puzzle-analyzer.js.
