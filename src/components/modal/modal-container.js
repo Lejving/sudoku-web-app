@@ -20,6 +20,7 @@ import {
 
 
 import ModalWelcome from './modal-welcome';
+import ModalPuzzleFinder from './modal-puzzle-finder';
 import ModalSavedPuzzles from './modal-saved-puzzles';
 import ModalResumeRestart from './modal-resume-or-restart';
 import ModalInvalidInitialDigits from './modal-invalid-initial-digits';
@@ -61,6 +62,9 @@ export default function ModalContainer({modalState, modalHandler, menuHandler}) 
     }
     if (modalState.modalType === MODAL_TYPE_WELCOME) {
         content = <ModalWelcome modalState={modalState} modalHandler={modalHandler} />;
+    }
+    else if (modalState.modalType === 'puzzle-finder') {
+        content = <ModalPuzzleFinder modalHandler={modalHandler} />;
     }
     else if (modalState.modalType === MODAL_TYPE_SAVED_PUZZLES) {
         content = <ModalSavedPuzzles modalState={modalState} modalHandler={modalHandler} />;

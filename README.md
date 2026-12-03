@@ -30,7 +30,7 @@ software under the terms of that license.
 ## Puzzle finder
 The Pages build imports a randomized-order sample of the public-domain
 [SudokuExchange puzzle bank](https://github.com/grantm/sudoku-exchange-puzzle-bank)
-at commit d8c8ebaee0c08c412cfba96af1923dfa61c83317c4. Easy/Medium/Hard use
+at commit d8c8ebaee0c08c412cfba96af1923dfa61c83317. Easy/Medium/Hard use
 the original ratings; Expert is 5.0–6.9 and Master is 7.0+.
 A subset is analyzed using the experimental GPL-3.0-or-later
 [HoDoKu TypeScript port](https://github.com/gil/HoDoKu-ts/tree/e5b01c91b9dca647a5cf276d69f311a1517c7fcb).

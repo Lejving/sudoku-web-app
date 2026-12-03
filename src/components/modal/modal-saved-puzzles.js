@@ -8,7 +8,7 @@ function puzzleLink(puzzleState, shortenLinks) {
     const {initialDigits, difficultyLevel} = puzzleState;
     const puzzleString = shortenLinks ? compressPuzzleDigits(initialDigits) : initialDigits;
     const diffParam = difficultyLevel ? `&d=${difficultyLevel}` : '';
-    return `./?s=${puzzleString}${diffParam}&r=1`;
+    return `./?s=${puzzleString}${diffParam}&r=1${puzzleState.diagonal || (puzzleState.puzzleStateKey || '').startsWith('save-x-') ? '&x=1' : ''}`;
 }
 
 

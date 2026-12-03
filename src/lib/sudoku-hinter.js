@@ -1,7 +1,10 @@
+import { DIAGONALS } from './diagonal-sudoku';
+
 const allDigits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 
 export class SudokuHinter {
-    constructor(cells) {
+    constructor(cells, diagonal = false) {
+        this.diagonalUsed = diagonal ? DIAGONALS.map(unit => new Set(unit.map(i => cells[i].get('digit')))) : null;
         this.row = [];
         this.col = [];
         this.box = [];
@@ -41,7 +44,8 @@ export class SudokuHinter {
                 const box = this.box[boxNum];
                 return allDigits.filter(d => {
                     return !(row[d] || col[d] || box[d]) &&
-                        !this.digitIsRestrictedElsewhereInBox(boxNum, d, index);
+                        !this.digitIsRestrictedElsewhereInBox(boxNum, d, index) &&
+                        (!this.diagonalUsed || DIAGONALS.every((unit,k) => !unit.includes(index) || !this.diagonalUsed[k].has(d)));
                 });
             }
         });

@@ -36,6 +36,7 @@ function initialGridFromURL () {
     let grid = newSudokuModel({
         initialDigits: params.get('s'),
         difficultyLevel: params.get('d'),
+        diagonal: params.get('x') === '1',
         onPuzzleStateChange: grid => {
             document.body.dataset.currentSnapshot = grid.get('currentSnapshot');
             modelHelpers.persistPuzzleState(grid);
@@ -47,7 +48,7 @@ function initialGridFromURL () {
     }
 
     if (params.get('r') === "1") {
-        const puzzleStateKey = 'save-' + grid.get('initialDigits')
+        const puzzleStateKey = (grid.get('diagonal') ? 'save-x-' : 'save-') + grid.get('initialDigits')
         grid = modelHelpers.restoreFromPuzzleState(grid, puzzleStateKey);
     }
 
@@ -414,7 +415,10 @@ function dispatchModalAction(action, setGrid) {
 }
 
 function dispatchMenuAction(action, setGrid) {
-    if (action === 'show-share-modal') {
+    if (action === 'show-puzzle-finder') {
+        setGrid(grid => modelHelpers.showPuzzleFinderModal(grid));
+    }
+    else if (action === 'show-share-modal') {
         setGrid((grid) => modelHelpers.showShareModal(grid));
     }
     else if (action === 'show-paste-modal') {
@@ -583,7 +587,7 @@ function App() {
     const startButton = mode === 'enter'
         ? (
             <div className="buttons">
-                <a className="btn" href={'?s=' + modelHelpers.asDigits(grid)} onClick={preStartCheck}>Start</a>
+                <a className="btn" href={'?s=' + modelHelpers.asDigits(grid) + (grid.get('diagonal') ? '&x=1' : '')} onClick={preStartCheck}>Start</a>
             </div>
         )
         : null;

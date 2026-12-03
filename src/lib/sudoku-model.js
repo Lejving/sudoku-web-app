@@ -1,6 +1,7 @@
 // import { List, Map, Range, Set } from 'immutable';
 import { List, Map, Range, Set } from './not-mutable';
 import { SudokuHinter } from './sudoku-hinter';
+import { DIAGONALS, diagonalPeers, solvePuzzle } from './diagonal-sudoku';
 import { cellSet, cellProp } from './sudoku-cell-sets';
 import SudokuExplainer from './sudoku-explainer';
 import { expandPuzzleDigits, compressPuzzleDigits } from './string-utils';
@@ -53,7 +54,8 @@ const difficultyLevels = [
     { value: "1", name: "Easy" },
     { value: "2", name: "Medium" },
     { value: "3", name: "Hard" },
-    { value: "4", name: "Diabolical" },
+    { value: "4", name: "Expert" },
+    { value: "5", name: "Master" },
 ];
 
 const MAX_SAVED_PUZZLES = 5;
@@ -95,13 +97,13 @@ function newCell(index, digit) {
     });
 }
 
-export function newSudokuModel({initialDigits, difficultyLevel, onPuzzleStateChange, entryPoint, skipCheck}) {
+export function newSudokuModel({initialDigits, difficultyLevel, onPuzzleStateChange, entryPoint, skipCheck, diagonal = false}) {
     initialDigits = (initialDigits || '').replace(/[_.-]/g, '0');
     if (initialDigits.length < 81) {
         initialDigits = expandPuzzleDigits(initialDigits);
     }
     initialDigits = initialDigits.replace(/\D/g, '')
-    const initialError = skipCheck ? undefined : modelHelpers.initialErrorCheck(initialDigits);
+    const initialError = skipCheck ? undefined : modelHelpers.initialErrorCheck(initialDigits, diagonal);
     const mode = initialError ? 'enter' : 'solve';
     const settings = modelHelpers.loadSettings();
     const featureFlags = modelHelpers.loadFeatureFlags();
@@ -111,7 +113,7 @@ export function newSudokuModel({initialDigits, difficultyLevel, onPuzzleStateCha
         mode,
         settings,
         featureFlags,
-        difficultyLevel: (difficultyLevel || '').replace(/[^1-4]/g, ''),
+        difficultyLevel: (difficultyLevel || '').replace(/[^1-5]/g, ''),
         inputMode: 'digit',
         tempInputMode: undefined,
         startTime: startTime,           // should never change
@@ -131,9 +133,10 @@ export function newSudokuModel({initialDigits, difficultyLevel, onPuzzleStateCha
         modalState: undefined,
         hintsUsed: emptySet,
     });
+    const variantGrid = diagonal ? grid.set('diagonal', true) : grid;
     return initialError
-        ? modelHelpers.setInitialDigits(grid, initialDigits, initialError, entryPoint)
-        : modelHelpers.setGivenDigits(grid, initialDigits, {skipCheck});
+        ? modelHelpers.setInitialDigits(variantGrid, initialDigits, initialError, entryPoint)
+        : modelHelpers.setGivenDigits(variantGrid, initialDigits, {skipCheck});
 };
 
 function actionsBlocked(grid) {
@@ -214,7 +217,7 @@ export const modelHelpers = {
 
     hinter: (grid) => {
         const cells = grid.get('cells').toArray();
-        return new SudokuHinter(cells);
+        return new SudokuHinter(cells, !!grid.get('diagonal'));
     },
 
     loadCachedRecentlyShared: () => {
@@ -266,14 +269,14 @@ export const modelHelpers = {
         return level.name;
     },
 
-    initialErrorCheck: (initialDigits) => {
+    initialErrorCheck: (initialDigits, diagonal = false) => {
         if (initialDigits === undefined || initialDigits === null || initialDigits === '') {
             return { noStartingDigits: true };
         }
         if (!initialDigits.match(/^[0-9]{81}$/)) {
             return { insufficientDigits: true };
         }
-        const result = modelHelpers.checkDigits(initialDigits);
+        const result = modelHelpers.checkDigits(initialDigits, undefined, diagonal);
         if (result.hasErrors) {
             return { hasErrors: true };
         }
@@ -282,7 +285,7 @@ export const modelHelpers = {
 
     setGivenDigits: (grid, initialDigits, options) => {
         const cells = Range(0, 81).toList().map(i => newCell(i, initialDigits[i]));
-        const puzzleStateKey = 'save-' + initialDigits;
+        const puzzleStateKey = (grid.get('diagonal') ? 'save-x-' : 'save-') + initialDigits;
         grid = modelHelpers.checkCompletedDigits(grid.merge({
             initialDigits,
             puzzleStateKey,
@@ -296,7 +299,7 @@ export const modelHelpers = {
             return grid;
         }
         const digits = initialDigits.split('');
-        const result = modelHelpers.findSolutions(digits);
+        const result = modelHelpers.findSolutions(digits, {fast: true, diagonal: !!grid.get('diagonal')});
         if (result.uniqueSolution) {
             grid = grid.set('finalDigits', result.finalDigits);
         }
@@ -557,7 +560,7 @@ export const modelHelpers = {
         }
     },
 
-    checkDigits: (digits, finalDigits) => {
+    checkDigits: (digits, finalDigits, diagonal = false) => {
         const result = {
             isSolved: false,
         };
@@ -588,8 +591,22 @@ export const modelHelpers = {
                 digitTally[d] = (digitTally[d] || 0) + (errorAtIndex[i] ? 0 : 1);
             }
         }
+        if (diagonal) {
+            for (const [k,unit] of DIAGONALS.entries()) {
+                const seenDigits = {};
+                for (const i of unit) {
+                    const d = digits[i] || '0';
+                    if (d === '0') continue;
+                    if (seenDigits[d] !== undefined) {
+                        errorAtIndex[i] ||= `Digit ${d} in diagonal ${k + 1}`;
+                        errorAtIndex[seenDigits[d]] ||= `Digit ${d} in diagonal ${k + 1}`;
+                    }
+                    else seenDigits[d] = i;
+                }
+            }
+        }
         result.completedDigits = "123456789".split('').reduce((c, d) => {
-            c[d] = (digitTally[d] === 9);
+            c[d] = (digitTally[d] === 9) && (!diagonal || !Object.keys(errorAtIndex).some(i => digits[i] === d));
             return c;
         }, {});
         let errorCount = Object.keys(errorAtIndex).length;
@@ -632,6 +649,16 @@ export const modelHelpers = {
 
     findSolutions: (digits, userOpt) => {
         const opt = {findAll: false, ...userOpt};
+        if (opt.fast || opt.diagonal) {
+            const checked = solvePuzzle(digits, {diagonal: !!opt.diagonal,
+                maxSolutions: opt.findAll ? Infinity : 2, timeout: opt.timeout || 3000});
+            const result = {solutions:checked.solutions, uniqueSolution:checked.solutions.length === 1 && !checked.timedOut};
+            if (result.uniqueSolution) result.finalDigits = checked.solutions[0];
+            else if (checked.solutions.length > 1) result.error = 'This arrangement does not have a unique solution';
+            else if (checked.timedOut) result.error = 'The solver timed out while checking for a unique solution';
+            else result.error = 'This arrangement does not have a solution';
+            return result;
+        }
         const state = {
             findAll: opt.findAll,
             solutions: [],
@@ -938,6 +965,10 @@ export const modelHelpers = {
         });
     },
 
+    showPuzzleFinderModal: (grid) => grid.set('modalState', {
+        modalType: 'puzzle-finder', escapeAction: 'close',
+    }),
+
     showShareModal: (grid) => {
         return grid.set('modalState', {
             modalType: MODAL_TYPE_SHARE,
@@ -958,6 +989,11 @@ export const modelHelpers = {
     },
 
     showSolverModal: (grid) => {
+        if (grid.get('diagonal')) return grid.set('modalState', {
+            modalType: MODAL_TYPE_CHECK_RESULT, icon: 'warning',
+            errorMessage: 'The external classic solver does not support Sudoku X here.',
+            escapeAction: 'close',
+        });
         const passProgressSetting = modelHelpers.getSetting(grid, SETTINGS.passProgressToSolver);
         return grid.set('modalState', {
             modalType: MODAL_TYPE_SOLVER,
@@ -985,6 +1021,11 @@ export const modelHelpers = {
     },
 
     showHintModal: (grid) => {
+        if (grid.get('diagonal')) return grid.set('modalState', {
+            modalType: MODAL_TYPE_CHECK_RESULT, icon: 'warning',
+            errorMessage: 'Logical hints for Sudoku X are not available yet.',
+            escapeAction: 'close',
+        });
         // Alert user of any error first if there are any
         grid = modelHelpers.gameOverCheck(grid);
         const modalState = grid.get('modalState');
@@ -1061,6 +1102,9 @@ export const modelHelpers = {
         else if (action === 'goto-main-entry') {
             window.location.href = window.location.href.replace(/[?#].*$/, "");
             return grid;
+        }
+        else if (action === 'show-puzzle-finder') {
+            return modelHelpers.showPuzzleFinderModal(grid);
         }
         else if (action === 'show-welcome-modal') {
             return modelHelpers.showWelcomeModal(grid);
@@ -1143,6 +1187,7 @@ export const modelHelpers = {
             const puzzleState = {
                 initialDigits,
                 difficultyLevel: grid.get('difficultyLevel'),
+                diagonal: grid.get('diagonal'),
                 startTime: grid.get('startTime'),
                 elapsedTime: elapsedTime,
                 undoList: grid.get('undoList').toArray(),
@@ -1217,6 +1262,7 @@ export const modelHelpers = {
             return modelHelpers.showWelcomeModal(grid);
         }
         const {initialDigits, currentSnapshot} = puzzleState;
+        grid = puzzleState.diagonal || puzzleStateKey.startsWith('save-x-') ? grid.set('diagonal', true) : grid.delete('diagonal');
         grid = grid.merge({
             mode: 'solve',
             initialDigits,
@@ -1246,7 +1292,7 @@ export const modelHelpers = {
             digits = compressPuzzleDigits(digits);
         }
 
-        window.location.search = `s=${digits}`;
+        window.location.search = `s=${digits}${grid.get('diagonal') ? '&x=1' : ''}`;
         return grid;
     },
 
@@ -1393,7 +1439,7 @@ export const modelHelpers = {
     gameOverCheck: (grid) => {
         const digits = grid.get('cells').map(c => c.get('digit')).join('');
         const finalDigits = grid.get('finalDigits');
-        const result = modelHelpers.checkDigits(digits, finalDigits);
+        const result = modelHelpers.checkDigits(digits, finalDigits, !!grid.get('diagonal'));
         if (result.hasErrors) {
             grid = modelHelpers.applyErrorHighlights(grid, result.errorAtIndex);
             grid = grid.set('modalState', {
@@ -1405,7 +1451,7 @@ export const modelHelpers = {
         }
         else if (grid.get('mode') === 'enter') {
             const digits = grid.get('cells').map(c => c.get('digit')).toArray();
-            const result = modelHelpers.findSolutions(digits);
+            const result = modelHelpers.findSolutions(digits, {fast: true, diagonal: !!grid.get('diagonal')});
             if (result.uniqueSolution) {
                 grid = grid.set('modalState', {
                     modalType: MODAL_TYPE_CHECK_RESULT,
@@ -1511,7 +1557,7 @@ export const modelHelpers = {
                 }
             });
         if (opName === 'setDigit' && modelHelpers.getSetting(grid, SETTINGS.autocleanPencilmarks)) {
-            newCells = modelHelpers.autoCleanPencilMarks(newCells, args[0]);
+            newCells = modelHelpers.autoCleanPencilMarks(newCells, args[0], !!grid.get('diagonal'));
         }
         grid = grid.set('cells', newCells);
         const snapshotAfter = modelHelpers.toSnapshotString(grid);
@@ -1597,7 +1643,7 @@ export const modelHelpers = {
         return c.set('colorCode', newColorCode);
     },
 
-    autoCleanPencilMarks: (cells, newDigit) => {
+    autoCleanPencilMarks: (cells, newDigit, diagonal = false) => {
         let isEliminated = {};
         cells.forEach(c => {
             if (c.get('isSelected') && !c.get('isGiven')) {
@@ -1605,6 +1651,7 @@ export const modelHelpers = {
                     cellSet.row[c.get('row')],
                     cellSet.col[c.get('col')],
                     cellSet.box[c.get('box')],
+                    ...(diagonal ? [diagonalPeers(c.get('index'))] : []),
                 ].flat().forEach(i => isEliminated[i] = true);
             }
         });
@@ -1628,7 +1675,7 @@ export const modelHelpers = {
 
     checkCompletedDigits: (grid) => {
         const digits = grid.get('cells').map(c => c.get('digit')).join('');
-        const result = modelHelpers.checkDigits(digits);
+        const result = modelHelpers.checkDigits(digits, undefined, !!grid.get('diagonal'));
         grid = grid.set('completedDigits', result.completedDigits);
         if (result.isSolved && !grid.get('endTime')) {
             return modelHelpers.setGridSolved(grid);

@@ -89,7 +89,7 @@ function layerCellPaused ({cells, cellSize, dim}) {
     });
 }
 
-function cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors, highlightMode, colorPreset}) {
+function cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors, highlightMode, colorPreset, diagonal}) {
     const backgrounds = layerCellBackgrounds({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, showColors, highlightMode, colorPreset});
     const emphasizedDigit = ['digit', 'border-digit'].includes(highlightMode) ? matchDigit : undefined;
     const selectionOutline = outlineSelection
@@ -107,6 +107,10 @@ function cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, s
         : null;
     return <>
         {backgrounds}
+        {diagonal && <g className="sudoku-x-lines" aria-hidden="true">
+            <line x1={dim.marginSize} y1={dim.marginSize} x2={dim.width-dim.marginSize} y2={dim.height-dim.marginSize} />
+            <line x1={dim.width-dim.marginSize} y1={dim.marginSize} x2={dim.marginSize} y2={dim.height-dim.marginSize} />
+        </g>}
         {selectionOutline}
         {pencilMarks}
         {digits}
@@ -168,14 +172,15 @@ function SudokuGrid({grid, gridId, dimensions, isPaused, mouseDownHandler, mouse
     const showPencilmarks = grid.get('showPencilmarks');
     const matchDigit = highlightMatches ? grid.get('matchDigit') : undefined;
     const cells = grid.get('cells').toArray();
+    const diagonal = !!grid.get('diagonal');
     const cellContents = isPaused
         ? layerCellPaused({cells, cellSize, dim})
-        : cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors, highlightMode, colorPreset});
+        : cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors, highlightMode, colorPreset, diagonal});
     const cellCovers = layerCellCovers({cells, cellSize, dim, mouseDownHandler, mouseOverHandler});
     const rawTouchHandler = useCellTouch(inputHandler);
     const selectionClass = outlineSelection ? 'selection-style-outline' : 'selection-style-solid';
     return (
-        <div className={`sudoku-grid ${selectionClass} highlight-${highlightMode}`}
+        <div className={`sudoku-grid ${selectionClass} highlight-${highlightMode}${diagonal ? ' sudoku-x' : ''}`} aria-label={diagonal ? 'Sudoku X grid: both diagonals contain 1 to 9' : 'Sudoku grid'}
             id={gridId || null}
             onTouchStart={rawTouchHandler}
             onTouchEnd={rawTouchHandler}

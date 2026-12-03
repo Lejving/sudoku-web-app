@@ -8,6 +8,7 @@ function puzzleURL(initialDigits, difficulty, vector) {
     const baseURL = window.location.toString().replace(/\?.*$/, '');
     const params = new URLSearchParams();
     params.set('s', initialDigits);
+    if (new URLSearchParams(window.location.search).get('x') === '1') params.set('x', '1');
     if (difficulty) {
         params.set('d', difficulty);
     }

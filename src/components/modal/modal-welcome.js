@@ -102,6 +102,7 @@ function ModalWelcome({modalState, modalHandler}) {
             <p>You can get started by entering a new puzzle into a blank grid{orRestoreMsg}:</p>
             <div className="primary-buttons">
                 <span>
+                    <button className="primary new-puzzle" onClick={() => modalHandler('show-puzzle-finder')}>Find a puzzle</button>
                     <button className="primary new-puzzle" onClick={cancelHandler}>Enter a new puzzle</button>
                     <button className="primary new-puzzle" onClick={showPasteHandler}>Paste a new puzzle</button>
                     <SavedPuzzlesButton savedPuzzles={savedPuzzles} modalHandler={modalHandler} />

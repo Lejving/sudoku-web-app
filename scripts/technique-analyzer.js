@@ -9,3 +9,5 @@ export function analyzePuzzle(digits) {
     if (!result.solved || result.steps.some(s => ['BRUTE_FORCE','GIVE_UP'].includes(s.type))) return null;
     return [...new Set(result.steps.map(s => normalizeTechnique(s.type)))];
 }
+
+export { generateXSample } from '../src/lib/diagonal-sudoku.js';

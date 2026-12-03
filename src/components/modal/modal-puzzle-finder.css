@@ -1,0 +1,18 @@
+.modal.puzzle-finder {width:min(720px,94vw);max-width:94vw;padding-bottom:.6em;touch-action:pan-y;}
+.finder-tabs {display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0 1rem;}
+.finder-tabs button,.finder-selection-summary button {margin:0;min-width:0;font-size:.86em;}
+.finder-tabs button[aria-pressed=true] {outline:2px solid var(--selection-outline-color);}
+.finder-options {display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;font-size:.85em;}
+.finder-options select,.finder-technique select {font:inherit;background:var(--modal-bg-color);color:var(--modal-text-color);border:1px solid var(--menu-border-color);border-radius:4px;padding:.3em;}
+.finder-repeat {display:flex;align-items:center;gap:.25rem;}
+.finder-note,.finder-credit {font-size:.77em;line-height:1.45;margin:.7em 0;}
+.finder-selection-summary {display:flex;justify-content:space-between;align-items:center;font-size:.85em;}
+.finder-techniques {border:1px solid var(--menu-border-color);border-radius:5px;max-height:37vh;overflow-y:auto;touch-action:pan-y;}
+.finder-techniques details+details {border-top:1px solid var(--menu-border-color);}
+.finder-techniques summary {cursor:pointer;font-weight:bold;padding:.5em .7em;font-size:.9em;}
+.finder-technique {display:flex;justify-content:space-between;align-items:center;gap:.5em;padding:.35em .8em;border-top:1px solid var(--vkbd-bg-fill-color);font-size:.8em;}
+.finder-technique select {min-width:6.5em;}
+.finder-status {font-size:.82em;line-height:1.4;padding:.5em;border-left:3px solid var(--selection-outline-color);}
+.modal .finder-actions {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem;padding-bottom:0;}
+.modal .finder-actions button {margin:0;font-size:.86em;min-width:0;}
+.finder-credit {opacity:.85;}

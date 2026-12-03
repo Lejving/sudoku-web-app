@@ -3,7 +3,7 @@ import { Worker } from 'node:worker_threads';
 import { classicLevel, shuffle, LEVELS } from '../src/lib/puzzle-search.js';
 import { generateXSample, solvePuzzle } from '../src/lib/diagonal-sudoku.js';
 
-const source='https://raw.githubusercontent.com/grantm/sudoku-exchange-puzzle-bank/d8c8ebaee0c08c412cfba96af1923dfa61c83317c4/';
+const source='https://raw.githubusercontent.com/grantm/sudoku-exchange-puzzle-bank/d8c8ebaee0c08c412cfba96af1923dfa61c83317/';
 const classic=[];
 const counts=Object.fromEntries(LEVELS.map(l=>[l.id,0]));
 for(const bucket of ['easy','medium','hard','diabolical']){

@@ -28,6 +28,7 @@ export default function SolvedPuzzleOptions({elapsedTime, hintsUsedCount, menuHa
             <p>Puzzle solved in {secondsAsHMS(elapsedTime)}{hintCount}</p>
             <button data-menu-action="show-share-modal">Share this puzzle</button>
             <button data-menu-action="restart-puzzle">Restart this puzzle</button>
+            <button data-menu-action="show-puzzle-finder">Find another puzzle</button>
             <a href="./" className="btn">New puzzle</a>
         </div>
     )

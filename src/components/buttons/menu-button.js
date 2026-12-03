@@ -50,6 +50,7 @@ function MenuButton ({initialDigits, showPencilmarks, menuHandler, colorPreset})
                 <ButtonIcon name="menu" />
             </button>
             <ul onClick={clickHandler}>
+                <li><a href="./" data-menu-action="show-puzzle-finder">Find a puzzle</a></li>
                 <li className={shareLinkClass}>
                     <a href="./" data-menu-action="show-share-modal"
                     >Share this puzzle</a>
