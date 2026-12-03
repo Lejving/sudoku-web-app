@@ -8,8 +8,11 @@ export function cellMatchesDigit(cell, matchDigit, showPencilmarks, simplePencil
             (showPencilmarks && cellHasPencilledDigit(cell, matchDigit, simplePencilMarking)));
 }
 
-export default function SudokuCellBackground({cell, dim, cellSize, matchDigit, showPencilmarks, simplePencilMarking, showColors = true, highlightMode = 'original'}) {
-    const bgColorCode = showPencilmarks && showColors ? cell.get('colorCode') : '1';
+export default function SudokuCellBackground({cell, dim, cellSize, matchDigit, showPencilmarks, simplePencilMarking, showColors = true, highlightMode = 'original', presetColor}) {
+    // Presets are view-only; the puzzle's original annotation is never modified.
+    const bgColorCode = !showColors ? '1' :
+        presetColor !== undefined ? presetColor :
+        showPencilmarks ? cell.get('colorCode') : '1';
     const bgClasses = [ 'cell-bg' ];
     if (cell.get('isGiven')) {
         bgClasses.push('given');

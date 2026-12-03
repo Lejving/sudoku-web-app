@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react';
 import './sudoku-grid.css';
 
 import { SETTINGS } from '../../lib/sudoku-model.js';
+import { presetColorCode } from '../../lib/color-presets';
 
 import calculateGridDimensions from './grid-dimensions';
 
@@ -16,7 +17,7 @@ import SudokuCellCover from './sudoku-cell-cover';
 import GridLines from './grid-lines.js';
 
 
-function layerCellBackgrounds ({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, showColors, highlightMode}) {
+function layerCellBackgrounds ({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, showColors, highlightMode, colorPreset}) {
     return cells.map((cell, i) => {
         const cellDim = dim.cell[i];
         return (
@@ -28,6 +29,7 @@ function layerCellBackgrounds ({cells, cellSize, dim, matchDigit, showPencilmark
                 showPencilmarks={showPencilmarks}
                 showColors={showColors}
                 highlightMode={highlightMode}
+                presetColor={presetColorCode(colorPreset, i)}
                 simplePencilMarking={simplePencilMarking}
             />
         );
@@ -87,8 +89,8 @@ function layerCellPaused ({cells, cellSize, dim}) {
     });
 }
 
-function cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors, highlightMode}) {
-    const backgrounds = layerCellBackgrounds({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, showColors, highlightMode});
+function cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors, highlightMode, colorPreset}) {
+    const backgrounds = layerCellBackgrounds({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, showColors, highlightMode, colorPreset});
     const emphasizedDigit = ['digit', 'border-digit'].includes(highlightMode) ? matchDigit : undefined;
     const selectionOutline = outlineSelection
         ? layerSelectionOutline({cells, dim})
@@ -154,7 +156,7 @@ function useCellTouch (inputHandler) {
 }
 
 
-function SudokuGrid({grid, gridId, dimensions, isPaused, mouseDownHandler, mouseOverHandler, inputHandler, showColors = true, highlightMode = 'original'}) {
+function SudokuGrid({grid, gridId, dimensions, isPaused, mouseDownHandler, mouseOverHandler, inputHandler, showColors = true, highlightMode = 'original', colorPreset = null}) {
     const cellSize = 100;
     const marginSize = 50;
     const fontSize = 72;
@@ -168,7 +170,7 @@ function SudokuGrid({grid, gridId, dimensions, isPaused, mouseDownHandler, mouse
     const cells = grid.get('cells').toArray();
     const cellContents = isPaused
         ? layerCellPaused({cells, cellSize, dim})
-        : cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors, highlightMode});
+        : cellContentLayers({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, outlineSelection, showColors, highlightMode, colorPreset});
     const cellCovers = layerCellCovers({cells, cellSize, dim, mouseDownHandler, mouseOverHandler});
     const rawTouchHandler = useCellTouch(inputHandler);
     const selectionClass = outlineSelection ? 'selection-style-outline' : 'selection-style-solid';

@@ -487,6 +487,7 @@ function getDimensions(winSize) {
 function App() {
     const [grid, setGrid] = useState(initialGridFromURL);
     const [showColors, setShowColors] = useState(true);
+    const [colorPreset, setColorPreset] = useState(null);
     const [highlightMode, setHighlightMode] = useState('original');
     const cycleHighlightMode = useCallback(() => setHighlightMode(nextHighlightMode), []);
     const toggleColors = useCallback(() => setShowColors(visible => !visible), []);
@@ -520,7 +521,16 @@ function App() {
     const mouseOverHandler = useCallback(e => cellMouseOverHandler(e, setGrid), []);
     const inputHandler = useCallback(e => inputEventHandler(e, setGrid, inputMode), [inputMode]);
     const modalHandler = useCallback(a => dispatchModalAction(a, setGrid), []);
-    const menuHandler = useCallback(a => dispatchMenuAction(a, setGrid), []);
+    const menuHandler = useCallback(a => {
+        if (a === 'preset-phistomefel' || a === 'preset-shifted-phistomefel') {
+            const preset = a === 'preset-phistomefel' ? 'regular' : 'shifted';
+            setColorPreset(current => current === preset ? null : preset);
+            setShowColors(true);
+        }
+        else {
+            dispatchMenuAction(a, setGrid);
+        }
+    }, []);
     const pauseHandler = useCallback(() => pauseTimer(setGrid), []);
 
     useEffect(
@@ -601,6 +611,7 @@ function App() {
                 toggleColors={toggleColors}
                 highlightMode={highlightMode}
                 cycleHighlightMode={cycleHighlightMode}
+                colorPreset={colorPreset}
             />
             <div className="ui-elements">
                 <SudokuGrid
@@ -608,6 +619,7 @@ function App() {
                     gridId="main-grid"
                     showColors={showColors}
                     highlightMode={highlightMode}
+                    colorPreset={colorPreset}
                     dimensions={dimensions}
                     isPaused={!!pausedAt}
                     mouseDownHandler={mouseDownHandler}

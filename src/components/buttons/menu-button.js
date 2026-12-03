@@ -5,7 +5,7 @@ import ButtonIcon from '../svg-sprites/button-icon';
 import './menu-button.css';
 
 
-function MenuButton ({initialDigits, showPencilmarks, menuHandler}) {
+function MenuButton ({initialDigits, showPencilmarks, menuHandler, colorPreset}) {
     const [hidden, setHidden] = useState(true);
 
     const classes = ['menu'];
@@ -62,6 +62,12 @@ function MenuButton ({initialDigits, showPencilmarks, menuHandler}) {
                 </li>
                 <li className={shareLinkClass}>
                     <a href="./" data-menu-action="calculate-candidates">Auto calculate candidates</a>
+                </li>
+                <li>
+                    <a href="./" data-menu-action="preset-phistomefel">{colorPreset === 'regular' ? 'Hide' : 'Show'} Phistomefel ring</a>
+                </li>
+                <li>
+                    <a href="./" data-menu-action="preset-shifted-phistomefel">{colorPreset === 'shifted' ? 'Hide' : 'Show'} shifted Phistomefel ring</a>
                 </li>
                 <li>
                     <a href="./" data-menu-action="save-screenshot">Save a screenshot</a>

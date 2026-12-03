@@ -26,7 +26,7 @@ function SiteLink () {
 
 function StatusBar ({
     showTimer, startTime, intervalStartTime, endTime, pausedAt, hintsUsedCount,
-    showPencilmarks, menuHandler, pauseHandler, initialDigits, showColors, toggleColors, highlightMode, cycleHighlightMode
+    showPencilmarks, menuHandler, pauseHandler, initialDigits, showColors, toggleColors, highlightMode, cycleHighlightMode, colorPreset
 }) {
     const timer = showTimer
         ? (
@@ -52,6 +52,7 @@ function StatusBar ({
                 <SettingsButton menuHandler={menuHandler} />
                 <MenuButton
                     initialDigits={initialDigits}
+                    colorPreset={colorPreset}
                     showPencilmarks={showPencilmarks}
                     menuHandler={menuHandler}
                 />
