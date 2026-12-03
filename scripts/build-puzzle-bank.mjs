@@ -11,7 +11,8 @@ for(const bucket of ['easy','medium','hard','diabolical']){
     if(!response.ok)throw Error('Puzzle bank download failed: '+response.status);
     const data=await response.text();
     for(const line of data.split('\n')){
-        const [,digits,score]=line.trim().split(/\s+/);
+        const [,raw,score]=line.trim().split(/\s+/);
+        const digits=raw?.replace(/\./g,'0');
         if(!digits||!/^\d{81}$/.test(digits)||!score||!Number.isFinite(Number(score)))continue;
         const rating=Number(score),level=classicLevel(rating);
         if(counts[level]>=1600)continue;

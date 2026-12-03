@@ -642,6 +642,7 @@ function App() {
                         solved
                             ? (
                                 <SolvedPuzzleOptions
+                                    initialDigits={grid.get('initialDigits')}
                                     elapsedTime={Math.floor((endTime - intervalStartTime) / 1000)}
                                     hintsUsedCount={hintsUsedCount}
                                     menuHandler={menuHandler}

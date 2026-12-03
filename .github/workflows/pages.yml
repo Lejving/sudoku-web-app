@@ -36,6 +36,10 @@ jobs:
           cp .puzzle-tools/hodoku-ts/COPYING public/hodoku-license.txt
       - name: Verify puzzle tools
         run: node scripts/puzzle-tools-smoke.mjs
+      - name: Verify puzzle gameplay
+        run: npm test -- --watchAll=false --runInBand --runTestsByPath src/lib/puzzle-search.test.js src/lib/diagonal-sudoku.test.js src/lib/undo-lock.test.js src/lib/sudoku-model-solver.test.js
+        env:
+          CI: 'true'
       - uses: actions/cache@v4
         id: puzzle-bank
         with:

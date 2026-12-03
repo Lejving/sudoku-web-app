@@ -3,7 +3,7 @@ import { solvePuzzle, generateXSample, DIAGONALS } from '../src/lib/diagonal-sud
 import { techniqueMatches, normalizeTechnique, classicLevel } from '../src/lib/puzzle-search.js';
 import { analyzePuzzle } from '../public/puzzle-analyzer.js';
 
-const classic='000001230123008040804007650765000000000000000000123012300804080400765076500000';
+const classic='000001230123008040804007650765000000000000000000000123012300804080400765076500000';
 const standard=solvePuzzle(classic);
 assert.equal(standard.solutions.length,1);
 assert.equal(standard.timedOut,false);

@@ -151,7 +151,7 @@ export default function ModalPuzzleFinder({modalHandler}){
                 <p className="finder-note">Require or exclude techniques from the analyzer's complete logical solution path. Other solving paths may differ.</p>
                 <div className="finder-selection-summary">{required} required · {excluded} excluded <button type="button" disabled={busy} onClick={()=>setSelections({})}>Reset filters</button></div>
                 <div className="finder-techniques">
-                    {TECHNIQUE_GROUPS.map(group=><details key={group.name} open={undefined}>
+                    {TECHNIQUE_GROUPS.map(group=><details key={group.name}>
                         <summary>{group.name}</summary>
                         {group.items.map(([id,label])=><label key={id} className="finder-technique">
                             <span>{label}</span>
