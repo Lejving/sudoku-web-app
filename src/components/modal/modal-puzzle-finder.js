@@ -33,6 +33,7 @@ export default function ModalPuzzleFinder({modalHandler}){
     const [variant,setVariant]=useState('classic');
     const [level,setLevel]=useState('any');
     const [selections,setSelections]=useState({});
+    const [searchMode,setSearchMode]=useState('strict');
     const [avoidSeen,setAvoidSeen]=useState(true);
     const [busy,setBusy]=useState(false);
     const [status,setStatus]=useState('');
@@ -148,7 +149,22 @@ export default function ModalPuzzleFinder({modalHandler}){
             {variant==='x'&&<p className="finder-note">Both marked diagonals must also contain 1–9. X difficulty is approximate: singles, hidden singles, intersections, subsets, or beyond this grader (Master).</p>}
             {variant==='classic'&&<p className="finder-note">Random unique-solution puzzles from the public-domain SudokuExchange bank. Expert: 5.0–6.9; Master: 7.0+.</p>}
             {variant==='technique'&&<>
-                <p className="finder-note">Require or exclude techniques from the analyzer's complete logical solution path. Other solving paths may differ.</p>
+                <p className="finder-note">Choose your search mode and techniques, then press Start puzzle. Matches refer to the analyzer's logical solution path.</p>
+                <fieldset className="finder-search-mode">
+                    <legend>Search mode</legend>
+                    <div className="finder-mode-options">
+                        {[['strict','Strict'],['random','Random!'],['surprise','Surprise me!']].map(([id,label])=>
+                            <button key={id} type="button" className={searchMode===id?'primary':''}
+                                aria-pressed={searchMode===id} disabled={busy}
+                                onClick={()=>{setSearchMode(id);setStatus('');}}>{label}</button>)}
+                    </div>
+                    <p className="finder-note">
+                        {searchMode==='strict'?'All required techniques must appear.':
+                            searchMode==='random'?'At least one required technique must appear.':
+                                'Required techniques are ignored.'}
+                        {' '}Exclusions always apply.
+                    </p>
+                </fieldset>
                 <div className="finder-selection-summary">{required} required · {excluded} excluded <button type="button" disabled={busy} onClick={()=>setSelections({})}>Reset filters</button></div>
                 <div className="finder-techniques">
                     {TECHNIQUE_GROUPS.map(group=><details key={group.name}>
@@ -161,18 +177,16 @@ export default function ModalPuzzleFinder({modalHandler}){
                         </label>)}
                     </details>)}
                 </div>
-                <p className="finder-note">Strict: all required. Random!: at least one required. Surprise me: ignore requirements. Exclusions always apply. No technique spoilers before solving.</p>
+                <p className="finder-note">No technique spoilers before solving.</p>
             </>}
             {loadError?<p role="alert">{loadError}</p>:!bank?<p role="status">Loading puzzle bank…</p>:
                 <p className="finder-note">{pool.length.toLocaleString()} eligible puzzles before technique filtering.</p>}
             {status&&<p className="finder-status" role="status">{status}</p>}
             <div className="buttons finder-actions">
                 {busy?<button type="button" onClick={()=>finish('Search cancelled.')}>Cancel search</button>:
-                    variant==='technique'?<>
-                        <button className="primary" disabled={!bank} onClick={()=>find('strict')}>Strict</button>
-                        <button className="primary" disabled={!bank} onClick={()=>find('random')}>Random!</button>
-                        <button disabled={!bank} onClick={()=>find('surprise')}>Surprise me!</button>
-                    </>:<>
+                    variant==='technique'?
+                        <button type="button" className="primary finder-start" disabled={!bank} onClick={()=>find(searchMode)}>Start puzzle</button>
+                    :<>
                         <button className="primary" disabled={!bank} onClick={()=>find('surprise')}>Play random puzzle</button>
                         {variant==='x'&&<button type="button" onClick={generateFreshX}>Generate fresh X</button>}
                     </>}

@@ -16,3 +16,11 @@
 .modal .finder-actions {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.35rem;padding-bottom:0;}
 .modal .finder-actions button {margin:0;font-size:.86em;min-width:0;}
 .finder-credit {opacity:.85;}
+
+.finder-search-mode {margin:.75rem 0;padding:.6rem .75rem;border:1px solid var(--menu-border-color);border-radius:5px;font-size:.9em;}
+.finder-search-mode legend {font-weight:bold;padding:0 .35em;}
+.finder-mode-options {display:flex;flex-wrap:wrap;gap:.35rem;}
+.finder-mode-options button {margin:0;min-width:0;font-size:.9em;}
+.finder-mode-options button[aria-pressed=true] {outline:2px solid var(--selection-outline-color);outline-offset:1px;}
+.finder-search-mode .finder-note {margin:.6em 0 0;}
+.modal .finder-actions .finder-start {flex:1;min-width:9em;padding:.6em 1em;font-size:1em;}
