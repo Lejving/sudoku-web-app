@@ -82,3 +82,43 @@ export function availablePuzzles(puzzles, level, seen, avoidSeen) {
     return puzzles.filter(p => (level === 'any' || p.level === level) &&
         (!avoidSeen || !seen.has(p.digits)));
 }
+
+
+// Roll a feasible configuration using a real, fully analyzed puzzle as a witness.
+// Required techniques are present in its solution path; exclusions are absent.
+export function rollConfiguration(puzzles, previous, rng = Math.random) {
+    const ids = TECHNIQUE_GROUPS.flatMap(g => g.items.map(([id]) => id));
+    const basics = new Set(TECHNIQUE_GROUPS[0].items.map(([id]) => id));
+    const eligible = puzzles.filter(p => LEVELS.some(l => l.id === p.level) &&
+        Array.isArray(p.techniques) && p.techniques.some(t => ids.includes(t)));
+    if (!eligible.length) return null;
+    const signature = config => config ? JSON.stringify([config.level,
+        Object.entries(config.selections).sort(([a],[b]) => a.localeCompare(b))]) : '';
+    const before = signature(previous);
+    let config, witness;
+    for (let attempt = 0; attempt < 20; attempt++) {
+        witness = eligible[Math.floor(rng() * eligible.length)];
+        const present = ids.filter(t => witness.techniques.includes(t));
+        const advanced = present.filter(t => !basics.has(t));
+        const absent = ids.filter(t => !present.includes(t));
+        const must = advanced.length ? advanced : present;
+        const count = 1 + Math.floor(rng() * Math.min(3, must.length));
+        const required = shuffle(must, rng).slice(0, count);
+        const excluded = shuffle(absent, rng).slice(0, Math.floor(rng() * (Math.min(3, absent.length) + 1)));
+        config = {level:witness.level, selections:Object.fromEntries([
+            ...required.map(t => [t,'required']), ...excluded.map(t => [t,'excluded']),
+        ])};
+        if (signature(config) !== before) return config;
+    }
+    // Even an identical RNG roll can produce a different feasible configuration.
+    const extra = ids.find(t => !witness.techniques.includes(t));
+    if (extra) {
+        if (config.selections[extra] === 'excluded') delete config.selections[extra];
+        else config.selections[extra] = 'excluded';
+    }
+    else {
+        const extraRequired = ids.find(t => !config.selections[t]);
+        if (extraRequired) config.selections[extraRequired] = 'required';
+    }
+    return config;
+}

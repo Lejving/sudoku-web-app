@@ -24,3 +24,7 @@
 .finder-mode-options button[aria-pressed=true] {outline:2px solid var(--selection-outline-color);outline-offset:1px;}
 .finder-search-mode .finder-note {margin:.6em 0 0;}
 .modal .finder-actions .finder-start {flex:1;min-width:9em;padding:.6em 1em;font-size:1em;}
+
+.finder-group-count {float:right;font-weight:normal;font-size:.8em;opacity:.85;}
+.finder-hidden-filters {display:flex;align-items:center;justify-content:center;gap:.6em;min-height:6rem;border:1px dashed var(--menu-border-color);border-radius:5px;font-size:2rem;font-weight:bold;}
+.finder-hidden-filters span {font-size:.5em;font-weight:normal;}

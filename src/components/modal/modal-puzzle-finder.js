@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { LEVELS, TECHNIQUE_GROUPS, availablePuzzles, shuffle, techniqueMatches } from '../../lib/puzzle-search';
+import { LEVELS, TECHNIQUE_GROUPS, availablePuzzles, shuffle, techniqueMatches, rollConfiguration } from '../../lib/puzzle-search';
 import './modal-puzzle-finder.css';
 
 const SEEN_KEY='puzzle-finder-seen-v1';
@@ -33,7 +33,9 @@ export default function ModalPuzzleFinder({modalHandler}){
     const [variant,setVariant]=useState('classic');
     const [level,setLevel]=useState('any');
     const [selections,setSelections]=useState({});
-    const [searchMode,setSearchMode]=useState('strict');
+    const [searchMode,setSearchMode]=useState('custom');
+    const [hiddenConfig,setHiddenConfig]=useState(null);
+    const [rollSerial,setRollSerial]=useState(0);
     const [avoidSeen,setAvoidSeen]=useState(true);
     const [busy,setBusy]=useState(false);
     const [status,setStatus]=useState('');
@@ -61,7 +63,27 @@ export default function ModalPuzzleFinder({modalHandler}){
     const required=Object.values(selections).filter(v=>v==='required').length;
     const excluded=Object.values(selections).filter(v=>v==='excluded').length;
     const actualVariant=variant==='x'?'x':'classic';
-    const pool=bank?availablePuzzles(variant==='x'?bank.diagonal:bank.classic,level,readSeen(actualVariant),avoidSeen):[];
+    const surprise=variant==='technique'&&searchMode==='surprise';
+    const activeLevel=surprise?hiddenConfig?.level:level;
+    const activeSelections=surprise?(hiddenConfig?.selections||{}):selections;
+    const pool=bank?availablePuzzles(variant==='x'?bank.diagonal:bank.classic,activeLevel,readSeen(actualVariant),avoidSeen):[];
+    function roll(mode){
+        if(!bank||busy)return;
+        const analyzed=availablePuzzles(bank.classic,'any',readSeen('classic'),avoidSeen)
+            .map(p=>Array.isArray(p.techniques)?p:{...p,techniques:cache.current.get(p.digits)});
+        const previous=searchMode==='surprise'?hiddenConfig:{level,selections};
+        const config=rollConfiguration(analyzed,previous);
+        if(!config){setStatus('No eligible analyzed puzzles available to randomize. Allow repeats or choose custom filters.');return;}
+        setSearchMode(mode);setStatus('');
+        if(mode==='surprise')setHiddenConfig(config);
+        else {
+            setHiddenConfig(null);setLevel(config.level);setSelections(config.selections);
+            setRollSerial(n=>n+1);
+        }
+    }
+    function chooseCustom(){setSearchMode('custom');setHiddenConfig(null);setStatus('');}
+    function changeLevel(value){if(variant==='technique')chooseCustom();setLevel(value);setStatus('');}
+    function changeTechnique(id,value){chooseCustom();setSelections(old=>({...old,[id]:value}));}
     function finish(message){stopJob();setBusy(false);setStatus(message);}
     function launch(puzzle){
         stopJob();setBusy(false);
@@ -90,15 +112,14 @@ export default function ModalPuzzleFinder({modalHandler}){
         current.deadline=setTimeout(()=>finish('Generation time limit reached. Try again.'),25000);
         current.worker.postMessage({id:1,action:'generate-x',level,seen:avoidSeen?[...readSeen('x')]:[]});
     }
-    function find(mode){
+    function find(){
         if(!bank||busy)return;
         setStatus('');
-        if(variant==='technique'&&mode==='random'&&!required){setStatus('Mark at least one technique as Required, or choose Surprise me.');return;}
-        if(!pool.length){setStatus('No unplayed puzzles in this difficulty. Allow repeats or choose another level.');return;}
-        const filterNeeded=variant==='technique'&&(excluded>0||(mode!=='surprise'&&required>0));
+        if(!pool.length){setStatus(surprise?'No matching unplayed puzzle. Roll another surprise or allow repeats.':'No unplayed puzzles in this difficulty. Allow repeats or choose another level.');return;}
+        const filterNeeded=variant==='technique'&&Object.values(activeSelections).some(v=>v==='required'||v==='excluded');
         if(!filterNeeded){launch(shuffle(pool)[0]);return;}
         const known=pool.map(p=>Array.isArray(p.techniques)?p:{...p,techniques:cache.current.get(p.digits)});
-        const matches=known.filter(p=>techniqueMatches(p.techniques,selections,mode));
+        const matches=known.filter(p=>techniqueMatches(p.techniques,activeSelections,'strict'));
         if(matches.length){launch(shuffle(matches)[0]);return;}
         const queue=shuffle(known.filter(p=>!Array.isArray(p.techniques)&&!cache.current.has(p.digits))).slice(0,200);
         if(!queue.length){setStatus('No matching logically analyzed puzzle. Relax one or more technique constraints.');return;}
@@ -119,7 +140,7 @@ export default function ModalPuzzleFinder({modalHandler}){
                 if(job.current!==current)return;
                 clearTimeout(current.taskTimer);
                 cache.current.set(p.digits,data.techniques);
-                if(techniqueMatches(data.techniques,selections,mode)){launch({...p,techniques:data.techniques});return;}
+                if(techniqueMatches(data.techniques,activeSelections,'strict')){launch({...p,techniques:data.techniques});return;}
                 advance();
             };
             current.taskTimer=setTimeout(()=>{
@@ -140,54 +161,57 @@ export default function ModalPuzzleFinder({modalHandler}){
                     <button key={id} type="button" className={variant===id?'primary':''} aria-pressed={variant===id} onClick={()=>changeVariant(id)}>{label}</button>)}
             </div>
             <div className="finder-options">
-                <label>Difficulty <select value={level} disabled={busy} onChange={e=>{setLevel(e.target.value);setStatus('');}}>
-                    <option value="any">Any difficulty</option>
-                    {LEVELS.map(l=><option key={l.id} value={l.id}>{l.label}</option>)}
+                <label>Difficulty <select aria-label="Difficulty" value={surprise?'hidden':level} disabled={busy||surprise} onChange={e=>changeLevel(e.target.value)}>
+                    {surprise?<option value="hidden">?</option>:<>
+                        <option value="any">Any difficulty</option>
+                        {LEVELS.map(l=><option key={l.id} value={l.id}>{l.label}</option>)}
+                    </>}
                 </select></label>
                 <label className="finder-repeat"><input type="checkbox" checked={avoidSeen} disabled={busy} onChange={e=>setAvoidSeen(e.target.checked)}/> Avoid previously selected puzzles</label>
             </div>
             {variant==='x'&&<p className="finder-note">Both marked diagonals must also contain 1–9. X difficulty is approximate: singles, hidden singles, intersections, subsets, or beyond this grader (Master).</p>}
             {variant==='classic'&&<p className="finder-note">Random unique-solution puzzles from the public-domain SudokuExchange bank. Expert: 5.0–6.9; Master: 7.0+.</p>}
             {variant==='technique'&&<>
-                <p className="finder-note">Choose your search mode and techniques, then press Start puzzle. Matches refer to the analyzer's logical solution path.</p>
+                <p className="finder-note">Set your own filters or roll a configuration, then press Start puzzle. Matches refer to the analyzer's logical solution path.</p>
                 <fieldset className="finder-search-mode">
                     <legend>Search mode</legend>
                     <div className="finder-mode-options">
-                        {[['strict','Strict'],['random','Random!'],['surprise','Surprise me!']].map(([id,label])=>
+                        {[['custom','Custom'],['random','Random!'],['surprise','Surprise me!']].map(([id,label])=>
                             <button key={id} type="button" className={searchMode===id?'primary':''}
-                                aria-pressed={searchMode===id} disabled={busy}
-                                onClick={()=>{setSearchMode(id);setStatus('');}}>{label}</button>)}
+                                aria-pressed={searchMode===id} disabled={busy||(id!=='custom'&&!bank)}
+                                onClick={()=>id==='custom'?chooseCustom():roll(id)}>{label}</button>)}
                     </div>
                     <p className="finder-note">
-                        {searchMode==='strict'?'All required techniques must appear.':
-                            searchMode==='random'?'At least one required technique must appear.':
-                                'Required techniques are ignored.'}
-                        {' '}Exclusions always apply.
+                        {searchMode==='custom'?'Choose exactly the filters you want.':
+                            searchMode==='random'?'Visible random filters. Click Random! again to reroll, or edit any filter.':
+                                'Difficulty and technique filters are randomized and hidden. Click again for a new surprise.'}
+                        {' '}All required techniques must appear and excluded techniques must not appear.
                     </p>
                 </fieldset>
-                <div className="finder-selection-summary">{required} required · {excluded} excluded <button type="button" disabled={busy} onClick={()=>setSelections({})}>Reset filters</button></div>
+                <div className="finder-selection-summary"><span>{surprise?'?':required} required · {surprise?'?':excluded} excluded</span> <button type="button" disabled={busy} onClick={()=>{chooseCustom();setSelections({});}}>Reset filters</button></div>
+                {surprise?<div className="finder-hidden-filters" aria-label="Hidden technique filters">? <span>Technique filters hidden</span></div>:
                 <div className="finder-techniques">
-                    {TECHNIQUE_GROUPS.map(group=><details key={group.name}>
-                        <summary>{group.name}</summary>
+                    {TECHNIQUE_GROUPS.map(group=><details key={group.name+':'+rollSerial} open={searchMode==='random'&&group.items.some(([id])=>selections[id]&&selections[id]!=='any')?true:undefined}>
+                        <summary>{group.name} <span className="finder-group-count">{group.items.filter(([id])=>selections[id]==='required').length} required · {group.items.filter(([id])=>selections[id]==='excluded').length} excluded</span></summary>
                         {group.items.map(([id,label])=><label key={id} className="finder-technique">
                             <span>{label}</span>
-                            <select aria-label={label} disabled={busy} value={selections[id]||'any'} onChange={e=>setSelections(old=>({...old,[id]:e.target.value}))}>
+                            <select aria-label={label} disabled={busy} value={selections[id]||'any'} onChange={e=>changeTechnique(id,e.target.value)}>
                                 <option value="any">Any</option><option value="required">Require</option><option value="excluded">Exclude</option>
                             </select>
                         </label>)}
                     </details>)}
-                </div>
-                <p className="finder-note">No technique spoilers before solving.</p>
+                </div>}
+                <p className="finder-note">The complete analyzer solution stays hidden until solving is finished.</p>
             </>}
             {loadError?<p role="alert">{loadError}</p>:!bank?<p role="status">Loading puzzle bank…</p>:
-                <p className="finder-note">{pool.length.toLocaleString()} eligible puzzles before technique filtering.</p>}
+                <p className="finder-note">{surprise?'?':pool.length.toLocaleString()} eligible puzzles before technique filtering.</p>}
             {status&&<p className="finder-status" role="status">{status}</p>}
             <div className="buttons finder-actions">
                 {busy?<button type="button" onClick={()=>finish('Search cancelled.')}>Cancel search</button>:
                     variant==='technique'?
-                        <button type="button" className="primary finder-start" disabled={!bank} onClick={()=>find(searchMode)}>Start puzzle</button>
+                        <button type="button" className="primary finder-start" disabled={!bank} onClick={find}>Start puzzle</button>
                     :<>
-                        <button className="primary" disabled={!bank} onClick={()=>find('surprise')}>Play random puzzle</button>
+                        <button className="primary" disabled={!bank} onClick={find}>Play random puzzle</button>
                         {variant==='x'&&<button type="button" onClick={generateFreshX}>Generate fresh X</button>}
                     </>}
                 <button onClick={()=>modalHandler('close')}>Close</button>
