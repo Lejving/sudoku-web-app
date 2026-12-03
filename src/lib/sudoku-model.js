@@ -1680,6 +1680,12 @@ export const modelHelpers = {
         return grid;
     },
 
+    // Tally buttons change only the existing match highlight, not selection or history.
+    toggleMatchDigit: (grid, digit) => {
+        if (actionsBlocked(grid) || !/^[1-9]$/.test(digit)) return grid;
+        return grid.set('matchDigit', grid.get('matchDigit') === digit ? '0' : digit);
+    },
+
     applySelectionOp: (grid, opName, ...args) => {
         if (actionsBlocked(grid)) {
             return grid;

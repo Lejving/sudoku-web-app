@@ -1,0 +1,73 @@
+.digit-tally {
+    box-sizing: border-box;
+    margin: 0.6vh auto 0;
+    color: var(--text-color);
+    max-width: 100%;
+}
+
+.digit-tally-label {
+    text-align: center;
+    font-size: clamp(10px, 1.65vh, 15px);
+    margin-bottom: 0.35vh;
+}
+
+.digit-tally-buttons {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: clamp(2px, 0.35vh, 5px);
+}
+
+.digit-tally-button {
+    box-sizing: border-box;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35vh 0;
+    gap: 0.15vh;
+    border-radius: 0.4vh;
+    border: 1px solid var(--vkbd-bg-fill-color);
+    background: var(--vkbd-button-fill-color);
+    color: var(--text-color);
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.tally-digit {
+    font-size: clamp(12px, 2.3vh, 21px);
+    font-weight: bold;
+    line-height: 1.15;
+}
+
+.tally-count {
+    font-size: clamp(10px, 1.65vh, 15px);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.digit-tally-button.complete .tally-count {
+    color: var(--solved-text-color);
+    font-weight: bold;
+}
+
+.digit-tally-button.excess .tally-count {
+    color: var(--error-text-color);
+    font-weight: bold;
+}
+
+.digit-tally-button[aria-pressed="true"] {
+    background: var(--selected-fill-color);
+    outline: 2px solid var(--selection-outline-color);
+    outline-offset: -2px;
+}
+
+.digit-tally-button:focus-visible {
+    outline: 2px solid var(--selection-outline-color);
+    outline-offset: 1px;
+}
+
+.digit-tally-button:disabled {
+    cursor: default;
+    opacity: 0.6;
+}

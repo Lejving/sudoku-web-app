@@ -10,6 +10,7 @@ import StatusBar from '../status-bar/status-bar';
 import SudokuGrid from '../sudoku-grid/sudoku-grid';
 import { nextHighlightMode } from '../../lib/highlight-modes';
 import VirtualKeyboard from '../virtual-keyboard/virtual-keyboard';
+import DigitTally from '../digit-tally/digit-tally';
 import SolvedPuzzleOptions from '../solved-puzzle-options/solved-puzzle-options';
 import ModalContainer from '../modal/modal-container';
 
@@ -532,6 +533,7 @@ function App() {
         }
     }, []);
     const pauseHandler = useCallback(() => pauseTimer(setGrid), []);
+    const tallyHandler = useCallback(digit => setGrid(grid => modelHelpers.toggleMatchDigit(grid, digit)), []);
 
     useEffect(
         () => {
@@ -644,6 +646,13 @@ function App() {
                                     completedDigits={completedDigits}
                                     inputHandler={inputHandler}
                                     simplePencilMarking={settings[SETTINGS.simplePencilMarking]}
+                                />
+                                <DigitTally
+                                    cells={grid.get('cells')}
+                                    matchDigit={settings[SETTINGS.highlightMatches] ? grid.get('matchDigit') : '0'}
+                                    onHighlight={tallyHandler}
+                                    disabled={!!pausedAt || modalActive}
+                                    width={dimensions.vkbdWidth}
                                 />
                                 {startButton}
                             </>
