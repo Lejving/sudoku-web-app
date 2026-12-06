@@ -102,3 +102,13 @@
 .status-bar #undo-lock-button:disabled {
     opacity: 0.3;
 }
+
+.status-bar .site-link .site-brand {
+    color: var(--status-bar-text-color);
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 6vh;
+    opacity: 0.8;
+}
+.status-bar .site-link .site-brand:hover,
+.status-bar .site-link .site-brand:focus-visible { opacity: 1; text-decoration: underline; }

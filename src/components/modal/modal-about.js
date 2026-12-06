@@ -8,8 +8,9 @@ export default function ModalAbout({modalHandler}) {
     const thisYear = (new Date()).getFullYear();
     return (
         <div className="modal about">
-            <h1>About this app</h1>
+            <h1>About Lejving Sudoku</h1>
             <p>Application version: {appVersion}</p>
+            <p>Lejving Sudoku is a fork of the original project. The <a href="https://github.com/Lejving/sudoku-web-app">source code for this fork</a> is available on GitHub.</p>
             <p>This Sudoku web application was created for <a href="https://sudokuexchange.com/"
             >SudokuExchange.com</a> by <a href="https://grantm.github.io/">Grant McLean</a>.</p>
             <p>It is <a href="https://www.fsf.org/about/what-is-free-software">free software</a>{' '}

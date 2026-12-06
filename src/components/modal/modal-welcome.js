@@ -98,7 +98,7 @@ function ModalWelcome({modalState, modalHandler}) {
         : "";
     return (
         <div className="modal welcome">
-            <h1>Welcome to SudokuExchange</h1>
+            <h1>Welcome to Lejving Sudoku</h1>
             <p>You can get started by entering a new puzzle into a blank grid{orRestoreMsg}:</p>
             <div className="primary-buttons">
                 <span>
@@ -111,7 +111,7 @@ function ModalWelcome({modalState, modalHandler}) {
             <p>Or you can select a recently shared puzzle:</p>
             <RecentlyShared modalState={modalState} />
             <div id="welcome-footer">
-                <p>Follow <a href={twitterUrl} target="_blank" rel="noreferrer">@SudokuExchange</a> on Twitter for updates.</p>
+                <p>Based on <a href={twitterUrl} target="_blank" rel="noreferrer">SudokuExchange</a>.</p>
             </div>
         </div>
     );

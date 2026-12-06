@@ -47,7 +47,7 @@ function twitterShareURL (initialDigits, difficulty, solveTime) {
     const difficultyLevel = levelName ? `Difficulty level: ${levelName}\n` : '';
     const timeToBeat = solveTime ? `Time to beat: ${solveTime}\n` : '';
     const params = new URLSearchParams();
-    params.set('text', `Here's a link to a puzzle on #SudokuExchange:\n${difficultyLevel}${timeToBeat}`);
+    params.set('text', `Here's a link to a puzzle on Lejving Sudoku:\n${difficultyLevel}${timeToBeat}`);
     params.set('url', puzzleURL(initialDigits, difficulty, 'sbt'));
     return `https://twitter.com/intent/tweet/?${params.toString()}`.replace(/[+]/g, '%20');
 }
@@ -59,7 +59,7 @@ function emailShareURL (initialDigits, difficulty, solveTime) {
     const difficultyLevel = levelName ? `Difficulty level: ${levelName}\n` : '';
     const timeToBeat = solveTime ? `Time to beat: ${solveTime}\n` : '';
     const body =
-        `Here's a link to a Sudoku puzzle on SudokuExchange.com:\n\n` +
+        `Here's a link to a Sudoku puzzle on Lejving Sudoku:\n\n` +
         `${pURL}\n\n${difficultyLevel}${timeToBeat}\n`;
     const params = new URLSearchParams();
     params.set('subject', 'A Sudoku puzzle for you');
