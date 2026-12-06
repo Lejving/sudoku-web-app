@@ -591,10 +591,28 @@ function App() {
         classes.push('paused');
     }
 
+    const startURL = '?s=' + modelHelpers.asDigits(grid) + (grid.get('diagonal') ? '&x=1' : '') + edgeMarkQuery(grid.get('edgeMarks'));
+    function startPuzzle(e) {
+        preStartCheck();
+        if (!grid.get('edgeMarks')) return;
+        e.preventDefault();
+        // Keep the definition in memory rather than relying on a page navigation to restore it.
+        const next = newSudokuModel({
+            initialDigits: modelHelpers.asDigits(grid),
+            diagonal: !!grid.get('diagonal'),
+            edgeMarks: grid.get('edgeMarks'),
+            onPuzzleStateChange: grid.get('onPuzzleStateChange'),
+        });
+        window.history.replaceState(null, '', startURL);
+        document.body.dataset.initialDigits = next.get('initialDigits');
+        setEdgeTool(null);
+        setGrid(next);
+    }
+
     const startButton = mode === 'enter'
         ? (
             <div className="buttons">
-                <a className="btn" href={'?s=' + modelHelpers.asDigits(grid) + (grid.get('diagonal') ? '&x=1' : '') + edgeMarkQuery(grid.get('edgeMarks'))} onClick={preStartCheck}>Start</a>
+                <a className="btn" href={startURL} onClick={startPuzzle}>Start</a>
             </div>
         )
         : null;

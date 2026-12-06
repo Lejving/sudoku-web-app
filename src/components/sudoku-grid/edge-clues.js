@@ -14,8 +14,8 @@ export default function EdgeClues({dim, value, tool, onPlace}) {
             const rotate = direction === 'v' && (mark === 'L' || mark === 'G');
             edges.push(<g key={key} transform={'translate(' + x + ' ' + y + ')'} className="edge-clue">
                 {mark && <g pointerEvents="none">
-                    <circle r="15" className="edge-clue-bg"/>
-                    <text className="edge-clue-symbol" textAnchor="middle" dominantBaseline="central"
+                    <circle r="20" className="edge-clue-bg" fill="var(--background-color, white)"/>
+                    <text className="edge-clue-symbol" fontSize="36" fill="var(--given-digit-color, black)" textAnchor="middle" dominantBaseline="central"
                         transform={rotate ? 'rotate(90)' : undefined}>{EDGE_SYMBOLS[mark]}</text>
                 </g>}
                 {tool && <rect x={-23} y={-23} width={46} height={46} rx={4}

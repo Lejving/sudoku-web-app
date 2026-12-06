@@ -5,7 +5,7 @@ import { DIAGONALS, diagonalPeers, solvePuzzle } from './diagonal-sudoku';
 import { cellSet, cellProp } from './sudoku-cell-sets';
 import SudokuExplainer from './sudoku-explainer';
 import { expandPuzzleDigits, compressPuzzleDigits } from './string-utils';
-import { normalizeEdgeMarks, puzzleSaveKey } from './edge-marks';
+import { normalizeEdgeMarks, puzzleSaveKey, edgeMarkQuery } from './edge-marks';
 
 import {
     MODAL_TYPE_WELCOME,
@@ -1311,7 +1311,7 @@ export const modelHelpers = {
             digits = compressPuzzleDigits(digits);
         }
 
-        window.location.search = `s=${digits}${grid.get('diagonal') ? '&x=1' : ''}`;
+        window.location.search = `s=${digits}${grid.get('diagonal') ? '&x=1' : ''}${edgeMarkQuery(grid.get('edgeMarks'))}`;
         return grid;
     },
 

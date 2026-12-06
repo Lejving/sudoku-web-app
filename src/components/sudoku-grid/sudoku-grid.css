@@ -245,7 +245,7 @@ text.inner-pencil,
 }
 
 .edge-clue-bg { fill: var(--background-color); }
-.edge-clue-symbol { fill: var(--given-digit-color); font-family: Arial, sans-serif; font-size: 30px; font-weight: bold; }
+.edge-clue-symbol { fill: var(--given-digit-color); font-family: Arial, sans-serif; font-size: 36px; font-weight: bold; }
 .edge-clue-target { cursor: pointer; touch-action: none; }
 .edge-clue-target:hover, .edge-clue-target:focus-visible { fill: var(--selected-fill-color); fill-opacity: .55; outline: none; stroke: var(--grid-line-color); stroke-width: 1; }
 .edge-tool-panel, .edge-tool-note { font-size: .85rem; margin: .4rem auto; }
