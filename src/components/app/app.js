@@ -6,6 +6,7 @@ import { newSudokuModel, modelHelpers, SETTINGS } from '../../lib/sudoku-model.j
 import useWindowSize from '../../lib/use-window-size.js';
 import { EDGE_SYMBOLS, puzzleSaveKey, toggleEdgeMark } from '../../lib/edge-marks';
 import { puzzleDefinition, puzzleQuery } from '../../lib/puzzle-codec';
+import { boardAsAscii } from '../../lib/ascii-board';
 
 import SvgSprites from '../svg-sprites/svg-sprites';
 import StatusBar from '../status-bar/status-bar';
@@ -544,6 +545,14 @@ function App() {
     const inputHandler = useCallback(e => inputEventHandler(e, setGrid, inputMode), [inputMode]);
     const modalHandler = useCallback(a => dispatchModalAction(a, setGrid), []);
     const menuHandler = useCallback(a => {
+        if (a === 'copy-ascii-board') {
+            const ascii = boardAsAscii(grid);
+            const fallback = () => window.prompt('Copy the current Sudoku board:', ascii);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(ascii).catch(fallback);
+            } else fallback();
+            return;
+        }
         if (a === 'preset-phistomefel' || a === 'preset-shifted-phistomefel') {
             const preset = a === 'preset-phistomefel' ? 'regular' : 'shifted';
             setColorPreset(current => current === preset ? null : preset);
@@ -552,7 +561,7 @@ function App() {
         else {
             dispatchMenuAction(a, setGrid);
         }
-    }, []);
+    }, [grid]);
     const pauseHandler = useCallback(() => pauseTimer(setGrid), []);
     const toggleUndoLock = useCallback(() => setGrid(grid => modelHelpers.toggleUndoLock(grid)), []);
     const tallyHandler = useCallback(digit => setGrid(grid => modelHelpers.toggleMatchDigit(grid, digit)), []);

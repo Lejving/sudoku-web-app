@@ -48,3 +48,5 @@ Enter a new puzzle and select X, V, a white/black dot, or an inequality, then cl
 
 ## Compact puzzle links
 With Shorten links enabled (default), puzzles use a versioned URL-safe binary code in `?p=1…`. The code includes givens, diagonal mode, difficulty and all custom edge markings. Old `?s=...` links remain supported. No server or lookup registry is needed. Progress is kept separately in local storage using the existing puzzle save keys.
+
+Use Menu > Copy board as ASCII to copy the current board (including entered digits, edge clues and pencil marks) as plain text.

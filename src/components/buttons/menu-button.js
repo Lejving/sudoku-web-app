@@ -73,6 +73,9 @@ function MenuButton ({initialDigits, showPencilmarks, menuHandler, colorPreset})
                 <li>
                     <a href="./" data-menu-action="save-screenshot">Save a screenshot</a>
                 </li>
+                <li>
+                    <a href="./" data-menu-action="copy-ascii-board">Copy board as ASCII</a>
+                </li>
                 <li className={shareLinkClass}>
                     <a href="./" data-menu-action="show-solver-modal">Open in SudokuWiki.org solver</a>
                 </li>
