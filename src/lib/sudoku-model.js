@@ -4,8 +4,9 @@ import { SudokuHinter } from './sudoku-hinter';
 import { DIAGONALS, diagonalPeers, solvePuzzle } from './diagonal-sudoku';
 import { cellSet, cellProp } from './sudoku-cell-sets';
 import SudokuExplainer from './sudoku-explainer';
-import { expandPuzzleDigits, compressPuzzleDigits } from './string-utils';
-import { normalizeEdgeMarks, puzzleSaveKey, edgeMarkQuery } from './edge-marks';
+import { expandPuzzleDigits } from './string-utils';
+import { normalizeEdgeMarks, puzzleSaveKey } from './edge-marks';
+import { puzzleQuery } from './puzzle-codec';
 
 import {
     MODAL_TYPE_WELCOME,
@@ -978,6 +979,8 @@ export const modelHelpers = {
         return grid.set('modalState', {
             modalType: MODAL_TYPE_SHARE,
             initialDigits: grid.get('initialDigits'),
+            diagonal: grid.get('diagonal'),
+            edgeMarks: grid.get('edgeMarks'),
             difficultyLevel: grid.get('difficultyLevel'),
             intervalStartTime: grid.get('intervalStartTime'),
             endTime: grid.get('endTime'),
@@ -1307,11 +1310,7 @@ export const modelHelpers = {
     },
 
     retryInitialDigits: (grid, digits) => {
-        if(modelHelpers.getSetting(grid, SETTINGS.shortenLinks)) {
-            digits = compressPuzzleDigits(digits);
-        }
-
-        window.location.search = `s=${digits}${grid.get('diagonal') ? '&x=1' : ''}${edgeMarkQuery(grid.get('edgeMarks'))}`;
+        window.location.search = puzzleQuery({initialDigits: digits, diagonal: grid.get('diagonal'), edgeMarks: grid.get('edgeMarks')}, modelHelpers.getSetting(grid, SETTINGS.shortenLinks));
         return grid;
     },
 

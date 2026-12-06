@@ -1,5 +1,6 @@
 import { render, fireEvent, screen } from '@testing-library/react';
 import App from './app';
+import { encodePuzzle, decodePuzzle } from '../../lib/puzzle-codec';
 
 beforeEach(() => {
     localStorage.clear();
@@ -25,6 +26,15 @@ test('starting a manually entered variant preserves edge clues and updates the U
     fireEvent.click(screen.getByRole('link', {name:'Start'}));
     expect(container.querySelector('.mode-solve')).toBeInTheDocument();
     expect(container.querySelector('#main-grid .edge-clue-symbol')).toHaveTextContent('X');
-    expect(new URLSearchParams(window.location.search).get('m')).toBe('0hX');
+    expect(decodePuzzle(new URLSearchParams(window.location.search).get('p')).edgeMarks).toBe('0hX');
     expect(container.querySelector('.edge-clue-target')).not.toBeInTheDocument();
+});
+
+test('compressed link reconstructs the original givens and edge clues', () => {
+    const code = encodePuzzle({initialDigits: '2' + '0'.repeat(80), edgeMarks: '0hX.0vV'});
+    window.history.replaceState(null, '', '/?p=' + code);
+    const {container} = render(<App />);
+    expect(container.querySelector('.mode-solve')).toBeInTheDocument();
+    expect(container.querySelector('#main-grid .edge-clue-symbol')).toHaveTextContent('X');
+    expect(container.querySelector('#main-grid .digit.given')).toHaveTextContent('2');
 });

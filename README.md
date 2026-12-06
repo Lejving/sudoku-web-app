@@ -45,3 +45,6 @@ generate public/puzzle-bank.json and public/puzzle-analyzer.js.
 
 ## Custom edge clues
 Enter a new puzzle and select X, V, a white/black dot, or an inequality, then click a shared edge. Select Digits to return to normal input. Marks are carried into solve mode, saved puzzles and share URLs. They are visual only: the app skips uniqueness checks, hints, automatic candidates and automatic completion for these puzzles. Standard row, column and box conflict checks remain available. Variant rules must be verified by the player.
+
+## Compact puzzle links
+With Shorten links enabled (default), puzzles use a versioned URL-safe binary code in `?p=1…`. The code includes givens, diagonal mode, difficulty and all custom edge markings. Old `?s=...` links remain supported. No server or lookup registry is needed. Progress is kept separately in local storage using the existing puzzle save keys.

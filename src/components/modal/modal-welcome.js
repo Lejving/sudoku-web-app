@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { modelHelpers } from '../../lib/sudoku-model';
-import { compressPuzzleDigits } from '../../lib/string-utils';
+import { puzzleQuery, fullDigits } from '../../lib/puzzle-codec';
 
 import SudokuMiniGrid from '../sudoku-grid/sudoku-mini-grid';
 import Spinner from '../spinner/spinner';
@@ -17,12 +17,10 @@ function RecentlySharedSection ({level, puzzles, showRatings, shortenLinks}) {
         return null;
     }
     const puzzleLinks = puzzles.map((puzzle, i) => {
-        const puzzleString = shortenLinks
-            ? compressPuzzleDigits(puzzle.digits || puzzle)
-            : (puzzle.digits || puzzle);
+        const puzzleString = puzzleQuery({initialDigits: fullDigits(puzzle.digits || puzzle), difficultyLevel: level}, shortenLinks);
         return (
             <li key={i}>
-                <a href={`./?s=${puzzleString}&d=${level}&i=${i+1}`} onClick={stopPropagation}>
+                <a href={`./${puzzleString}&i=${i+1}`} onClick={stopPropagation}>
                     <SudokuMiniGrid puzzle={puzzle} showRatings={showRatings} />
                 </a>
             </li>

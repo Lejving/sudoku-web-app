@@ -1,23 +1,16 @@
 import { useState, useCallback } from 'react';
 
 import { modelHelpers } from '../../lib/sudoku-model.js';
-import { secondsAsHMS, compressPuzzleDigits } from '../../lib/string-utils';
+import { secondsAsHMS } from '../../lib/string-utils';
+import { puzzleQuery } from '../../lib/puzzle-codec';
 
 
-function puzzleURL(initialDigits, difficulty, vector) {
-    const baseURL = window.location.toString().replace(/\?.*$/, '');
-    const params = new URLSearchParams();
-    params.set('s', initialDigits);
-    const currentParams = new URLSearchParams(window.location.search);
-    if (currentParams.get('x') === '1') params.set('x', '1');
-    if (currentParams.get('m')) params.set('m', currentParams.get('m'));
-    if (difficulty) {
-        params.set('d', difficulty);
-    }
-    if (vector) {
-        params.set('v', vector);
-    }
-    return baseURL + '?' + params.toString();
+function puzzleURL(definition, difficulty, vector) {
+    const url = new URL(window.location.href);
+    url.hash = '';
+    url.search = puzzleQuery({...definition, difficultyLevel: difficulty}, definition.shortenLinks);
+    if (vector) url.searchParams.set('v', vector);
+    return url.toString();
 }
 
 function difficultyLevelName(value) {
@@ -105,13 +98,13 @@ function DifficultySelector({difficulty, changeHandler}) {
 
 
 export default function ModalShare({modalState, modalHandler, menuHandler}) {
-    const {initialDigits, difficultyLevel, intervalStartTime, endTime, shortenLinks} = modalState;
+    const {initialDigits, difficultyLevel, intervalStartTime, endTime, shortenLinks, diagonal, edgeMarks} = modalState;
     const solveTime = endTime ? formattedTimeToBeat(intervalStartTime, endTime) : null;
 
     const [difficulty, setDifficulty] = useState(difficultyLevel);
     const [shareTime, setShareTime] = useState(!!endTime);
 
-    const puzzleString = shortenLinks ? compressPuzzleDigits(initialDigits) : initialDigits;
+    const puzzleString = {initialDigits, diagonal, edgeMarks, shortenLinks};
     const thisURL = puzzleURL(puzzleString, difficulty);
     const saveScreenshotHandler = (e) => {
         e.preventDefault();

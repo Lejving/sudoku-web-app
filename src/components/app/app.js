@@ -4,7 +4,8 @@ import {saveSvgAsPng} from 'save-svg-as-png';
 
 import { newSudokuModel, modelHelpers, SETTINGS } from '../../lib/sudoku-model.js';
 import useWindowSize from '../../lib/use-window-size.js';
-import { EDGE_SYMBOLS, edgeMarkQuery, puzzleSaveKey, toggleEdgeMark } from '../../lib/edge-marks';
+import { EDGE_SYMBOLS, puzzleSaveKey, toggleEdgeMark } from '../../lib/edge-marks';
+import { puzzleDefinition, puzzleQuery } from '../../lib/puzzle-codec';
 
 import SvgSprites from '../svg-sprites/svg-sprites';
 import StatusBar from '../status-bar/status-bar';
@@ -34,17 +35,20 @@ const inputModeFromHotKey = {
 
 function initialGridFromURL () {
     const params = new URLSearchParams(window.location.search);
+    let definition, invalidCode = false;
+    try { definition = puzzleDefinition(params); }
+    catch (error) { definition = {}; invalidCode = true; }
     let grid = newSudokuModel({
-        initialDigits: params.get('s'),
-        difficultyLevel: params.get('d'),
-        diagonal: params.get('x') === '1',
-        edgeMarks: params.get('m'),
+        ...definition,
         onPuzzleStateChange: grid => {
             document.body.dataset.currentSnapshot = grid.get('currentSnapshot');
             modelHelpers.persistPuzzleState(grid);
         }
     });
 
+    if (invalidCode) {
+        return grid.set('modalState', {modalType: 'check-result', icon: 'warning', errorMessage: 'Invalid or unsupported puzzle link.', escapeAction: 'close'});
+    }
     if (window.location.hash === "#features") {
         grid = modelHelpers.showFeaturesModal(grid);
     }
@@ -55,6 +59,12 @@ function initialGridFromURL () {
     }
 
     document.body.dataset.initialDigits = grid.get('initialDigits');
+    // Canonicalize valid legacy URLs without discarding unrelated flags or fragments.
+    if (params.has('s') && !params.has('p') && grid.get('mode') === 'solve' && grid.get('settings')[SETTINGS.shortenLinks]) {
+        const compact = new URLSearchParams(puzzleQuery({initialDigits: grid.get('initialDigits'), diagonal: grid.get('diagonal'), difficultyLevel: grid.get('difficultyLevel'), edgeMarks: grid.get('edgeMarks')}));
+        for (const [key, value] of params) if (!['s','d','x','m'].includes(key)) compact.set(key, value);
+        window.history.replaceState(null, '', '?' + compact.toString() + window.location.hash);
+    }
     return grid;
 }
 
@@ -591,7 +601,7 @@ function App() {
         classes.push('paused');
     }
 
-    const startURL = '?s=' + modelHelpers.asDigits(grid) + (grid.get('diagonal') ? '&x=1' : '') + edgeMarkQuery(grid.get('edgeMarks'));
+    const startURL = puzzleQuery({initialDigits: modelHelpers.asDigits(grid), diagonal: grid.get('diagonal'), edgeMarks: grid.get('edgeMarks')}, settings[SETTINGS.shortenLinks]);
     function startPuzzle(e) {
         preStartCheck();
         if (!grid.get('edgeMarks')) return;

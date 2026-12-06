@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { LEVELS, TECHNIQUE_GROUPS, availablePuzzles, shuffle, techniqueMatches, rollConfiguration } from '../../lib/puzzle-search';
 import './modal-puzzle-finder.css';
+import { puzzleQuery } from '../../lib/puzzle-codec';
 
 const SEEN_KEY='puzzle-finder-seen-v1';
 function readSeen(variant){
@@ -89,10 +90,7 @@ export default function ModalPuzzleFinder({modalHandler}){
         stopJob();setBusy(false);
         remember(puzzle,actualVariant);
         const code=LEVELS.find(l=>l.id===puzzle.level)?.code;
-        const params=new URLSearchParams({s:puzzle.digits});
-        if(code)params.set('d',code);
-        if(actualVariant==='x')params.set('x','1');
-        window.location.assign('./?'+params.toString());
+        window.location.assign('./' + puzzleQuery({initialDigits:puzzle.digits, difficultyLevel:code, diagonal:actualVariant==='x'}));
     }
     function generateFreshX(){
         if(busy)return;
