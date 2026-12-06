@@ -1748,11 +1748,6 @@ export const modelHelpers = {
     },
 
     showCalculatedCandidates: (grid) => {
-        if (grid.get('edgeMarks')) return grid.set('modalState', {
-            modalType: MODAL_TYPE_CHECK_RESULT, icon: 'warning',
-            errorMessage: 'Automatic candidates are unavailable for custom edge clues.',
-            escapeAction: 'close',
-        });
         const snapshotBefore = grid.get('currentSnapshot');
         const hinter = modelHelpers.hinter(grid);
         const candidates = hinter.calculateCellCandidates();

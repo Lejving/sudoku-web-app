@@ -710,7 +710,7 @@ function App() {
                                     </div>
                                     <small>Select a symbol and click a shared cell edge. Click again to remove it.</small>
                                 </div>}
-                                {mode === 'solve' && grid.get('edgeMarks') && <p className="edge-tool-note" style={{maxWidth: dimensions.vkbdWidth}}>Custom clues are visual only. Check validates standard Sudoku conflicts, not variant rules.</p>}
+                                {mode === 'solve' && grid.get('edgeMarks') && <p className="edge-tool-note" style={{maxWidth: dimensions.vkbdWidth}}>Custom clues are visual only. Check and auto-calculate candidates use standard Sudoku rules (and diagonals if enabled), not custom edge clues.</p>}
                                 {startButton}
                             </>
                     }
