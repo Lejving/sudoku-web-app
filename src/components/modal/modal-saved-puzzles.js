@@ -1,4 +1,5 @@
 import { compressPuzzleDigits } from '../../lib/string-utils';
+import { edgeMarkQuery } from '../../lib/edge-marks';
 
 import SavedPuzzleGrid from "../saved-puzzle/saved-puzzle-grid";
 import SavedPuzzleMetadata from "../saved-puzzle/saved-puzzle-metadata";
@@ -8,7 +9,7 @@ function puzzleLink(puzzleState, shortenLinks) {
     const {initialDigits, difficultyLevel} = puzzleState;
     const puzzleString = shortenLinks ? compressPuzzleDigits(initialDigits) : initialDigits;
     const diffParam = difficultyLevel ? `&d=${difficultyLevel}` : '';
-    return `./?s=${puzzleString}${diffParam}&r=1${puzzleState.diagonal || (puzzleState.puzzleStateKey || '').startsWith('save-x-') ? '&x=1' : ''}`;
+    return `./?s=${puzzleString}${diffParam}&r=1${puzzleState.diagonal || (puzzleState.puzzleStateKey || '').startsWith('save-x-') ? '&x=1' : ''}${edgeMarkQuery(puzzleState.edgeMarks)}`;
 }
 
 

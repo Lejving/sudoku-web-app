@@ -15,6 +15,7 @@ import SudokuCellDigit from './sudoku-cell-digit';
 import SudokuCellCover from './sudoku-cell-cover';
 
 import GridLines from './grid-lines.js';
+import EdgeClues from './edge-clues';
 
 
 function layerCellBackgrounds ({cells, cellSize, dim, matchDigit, showPencilmarks, simplePencilMarking, showColors, highlightMode, colorPreset}) {
@@ -160,7 +161,7 @@ function useCellTouch (inputHandler) {
 }
 
 
-function SudokuGrid({grid, gridId, dimensions, isPaused, mouseDownHandler, mouseOverHandler, inputHandler, showColors = true, highlightMode = 'original', colorPreset = null}) {
+function SudokuGrid({grid, gridId, dimensions, isPaused, mouseDownHandler, mouseOverHandler, inputHandler, showColors = true, highlightMode = 'original', colorPreset = null, edgeTool = null, onPlaceEdge}) {
     const cellSize = 100;
     const marginSize = 50;
     const fontSize = 72;
@@ -194,6 +195,7 @@ function SudokuGrid({grid, gridId, dimensions, isPaused, mouseDownHandler, mouse
                 {cellContents}
                 <GridLines cellSize={dim.cellSize} marginSize={dim.marginSize} />
                 {cellCovers}
+                {!isPaused && <EdgeClues dim={dim} value={grid.get('edgeMarks')} tool={edgeTool} onPlace={onPlaceEdge} />}
             </svg>
         </div>
     );

@@ -5,6 +5,7 @@ import { DIAGONALS, diagonalPeers, solvePuzzle } from './diagonal-sudoku';
 import { cellSet, cellProp } from './sudoku-cell-sets';
 import SudokuExplainer from './sudoku-explainer';
 import { expandPuzzleDigits, compressPuzzleDigits } from './string-utils';
+import { normalizeEdgeMarks, puzzleSaveKey } from './edge-marks';
 
 import {
     MODAL_TYPE_WELCOME,
@@ -97,7 +98,7 @@ function newCell(index, digit) {
     });
 }
 
-export function newSudokuModel({initialDigits, difficultyLevel, onPuzzleStateChange, entryPoint, skipCheck, diagonal = false}) {
+export function newSudokuModel({initialDigits, difficultyLevel, onPuzzleStateChange, entryPoint, skipCheck, diagonal = false, edgeMarks}) {
     initialDigits = (initialDigits || '').replace(/[_.-]/g, '0');
     if (initialDigits.length < 81) {
         initialDigits = expandPuzzleDigits(initialDigits);
@@ -133,7 +134,9 @@ export function newSudokuModel({initialDigits, difficultyLevel, onPuzzleStateCha
         modalState: undefined,
         hintsUsed: emptySet,
     });
-    const variantGrid = diagonal ? grid.set('diagonal', true) : grid;
+    let variantGrid = diagonal ? grid.set('diagonal', true) : grid;
+    const marks = normalizeEdgeMarks(edgeMarks);
+    if (marks) variantGrid = variantGrid.set('edgeMarks', marks);
     return initialError
         ? modelHelpers.setInitialDigits(variantGrid, initialDigits, initialError, entryPoint)
         : modelHelpers.setGivenDigits(variantGrid, initialDigits, {skipCheck});
@@ -285,31 +288,33 @@ export const modelHelpers = {
 
     setGivenDigits: (grid, initialDigits, options) => {
         const cells = Range(0, 81).toList().map(i => newCell(i, initialDigits[i]));
-        const puzzleStateKey = (grid.get('diagonal') ? 'save-x-' : 'save-') + initialDigits;
+        const puzzleStateKey = puzzleSaveKey(initialDigits, grid.get('diagonal'), grid.get('edgeMarks'));
         grid = modelHelpers.checkCompletedDigits(grid.merge({
             initialDigits,
             puzzleStateKey,
             cells,
         }));
-        const difficultyRating = modelHelpers.findDifficultyRating(initialDigits);
+        const difficultyRating = grid.get('edgeMarks') ? null : modelHelpers.findDifficultyRating(initialDigits);
         if (difficultyRating) {
             grid = grid.set('difficultyRating', difficultyRating);
         }
         if (options.skipCheck) {
             return grid;
         }
-        const digits = initialDigits.split('');
-        const result = modelHelpers.findSolutions(digits, {fast: true, diagonal: !!grid.get('diagonal')});
-        if (result.uniqueSolution) {
-            grid = grid.set('finalDigits', result.finalDigits);
-        }
-        else {
-            grid = grid.set('modalState', {
-                modalType: MODAL_TYPE_CHECK_RESULT,
-                icon: 'warning',
-                errorMessage: result.error,
-                escapeAction: 'close',
-            });
+        if (!grid.get('edgeMarks')) {
+            const digits = initialDigits.split('');
+            const result = modelHelpers.findSolutions(digits, {fast: true, diagonal: !!grid.get('diagonal')});
+            if (result.uniqueSolution) {
+                grid = grid.set('finalDigits', result.finalDigits);
+            }
+            else {
+                grid = grid.set('modalState', {
+                    modalType: MODAL_TYPE_CHECK_RESULT,
+                    icon: 'warning',
+                    errorMessage: result.error,
+                    escapeAction: 'close',
+                });
+            }
         }
         const autoSaveEnabled = modelHelpers.getSetting(grid, SETTINGS.autoSave);
         if (!options.fromPuzzleState && autoSaveEnabled) {
@@ -989,6 +994,11 @@ export const modelHelpers = {
     },
 
     showSolverModal: (grid) => {
+        if (grid.get('edgeMarks')) return grid.set('modalState', {
+            modalType: MODAL_TYPE_CHECK_RESULT, icon: 'warning',
+            errorMessage: 'The external solver does not support custom edge clues.',
+            escapeAction: 'close',
+        });
         if (grid.get('diagonal')) return grid.set('modalState', {
             modalType: MODAL_TYPE_CHECK_RESULT, icon: 'warning',
             errorMessage: 'The external classic solver does not support Sudoku X here.',
@@ -1021,6 +1031,11 @@ export const modelHelpers = {
     },
 
     showHintModal: (grid) => {
+        if (grid.get('edgeMarks')) return grid.set('modalState', {
+            modalType: MODAL_TYPE_CHECK_RESULT, icon: 'warning',
+            errorMessage: 'Hints are unavailable for custom edge clues.',
+            escapeAction: 'close',
+        });
         if (grid.get('diagonal')) return grid.set('modalState', {
             modalType: MODAL_TYPE_CHECK_RESULT, icon: 'warning',
             errorMessage: 'Logical hints for Sudoku X are not available yet.',
@@ -1188,6 +1203,7 @@ export const modelHelpers = {
                 initialDigits,
                 difficultyLevel: grid.get('difficultyLevel'),
                 diagonal: grid.get('diagonal'),
+                edgeMarks: grid.get('edgeMarks'),
                 startTime: grid.get('startTime'),
                 elapsedTime: elapsedTime,
                 undoList: grid.get('undoList').toArray(),
@@ -1263,6 +1279,9 @@ export const modelHelpers = {
         }
         const {initialDigits, currentSnapshot} = puzzleState;
         grid = puzzleState.diagonal || puzzleStateKey.startsWith('save-x-') ? grid.set('diagonal', true) : grid.delete('diagonal');
+        const marks = normalizeEdgeMarks(puzzleState.edgeMarks);
+        grid = marks ? grid.set('edgeMarks', marks) : grid.delete('edgeMarks');
+        grid = grid.delete('finalDigits');
         grid = grid.merge({
             mode: 'solve',
             initialDigits,
@@ -1446,6 +1465,13 @@ export const modelHelpers = {
                 modalType: MODAL_TYPE_CHECK_RESULT,
                 icon: 'error',
                 errorMessage: 'Errors found in highlighted cells',
+                escapeAction: 'close',
+            });
+        }
+        else if (grid.get('edgeMarks')) {
+            grid = grid.set('modalState', {
+                modalType: MODAL_TYPE_CHECK_RESULT, icon: 'ok',
+                errorMessage: 'No standard Sudoku conflicts found. Custom edge clues and uniqueness are not checked.' + (result.incompleteCount ? ' Some cells are still empty.' : ''),
                 escapeAction: 'close',
             });
         }
@@ -1677,7 +1703,7 @@ export const modelHelpers = {
         const digits = grid.get('cells').map(c => c.get('digit')).join('');
         const result = modelHelpers.checkDigits(digits, undefined, !!grid.get('diagonal'));
         grid = grid.set('completedDigits', result.completedDigits);
-        if (result.isSolved && !grid.get('endTime')) {
+        if (result.isSolved && !grid.get('endTime') && !grid.get('edgeMarks')) {
             return modelHelpers.setGridSolved(grid);
         }
         grid = modelHelpers.applyErrorHighlights(grid, result.errorAtIndex);
@@ -1723,6 +1749,11 @@ export const modelHelpers = {
     },
 
     showCalculatedCandidates: (grid) => {
+        if (grid.get('edgeMarks')) return grid.set('modalState', {
+            modalType: MODAL_TYPE_CHECK_RESULT, icon: 'warning',
+            errorMessage: 'Automatic candidates are unavailable for custom edge clues.',
+            escapeAction: 'close',
+        });
         const snapshotBefore = grid.get('currentSnapshot');
         const hinter = modelHelpers.hinter(grid);
         const candidates = hinter.calculateCellCandidates();

@@ -42,3 +42,6 @@ Sudoku X uses a separate diagonal-aware generator, uniqueness solver and
 approximate technique-based grading. The five X tiers are not Sukaku ratings.
 For local development the Pages workflow shows the commands required to
 generate public/puzzle-bank.json and public/puzzle-analyzer.js.
+
+## Custom edge clues
+Enter a new puzzle and select X, V, a white/black dot, or an inequality, then click a shared edge. Select Digits to return to normal input. Marks are carried into solve mode, saved puzzles and share URLs. They are visual only: the app skips uniqueness checks, hints, automatic candidates and automatic completion for these puzzles. Standard row, column and box conflict checks remain available. Variant rules must be verified by the player.

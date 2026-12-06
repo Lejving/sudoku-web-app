@@ -6,6 +6,7 @@ function SavedPuzzleGrid({puzzleState, showRatings}) {
         digits: puzzleState.initialDigits,
         completedDigits: puzzleState.completedDigits,
         difficulty: puzzleState.difficultyRating,
+        edgeMarks: puzzleState.edgeMarks,
     };
     return (
         <SudokuMiniGrid puzzle={puzzle} showRatings={showRatings} />

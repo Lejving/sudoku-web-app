@@ -4,6 +4,7 @@ import {saveSvgAsPng} from 'save-svg-as-png';
 
 import { newSudokuModel, modelHelpers, SETTINGS } from '../../lib/sudoku-model.js';
 import useWindowSize from '../../lib/use-window-size.js';
+import { EDGE_SYMBOLS, edgeMarkQuery, puzzleSaveKey, toggleEdgeMark } from '../../lib/edge-marks';
 
 import SvgSprites from '../svg-sprites/svg-sprites';
 import StatusBar from '../status-bar/status-bar';
@@ -37,6 +38,7 @@ function initialGridFromURL () {
         initialDigits: params.get('s'),
         difficultyLevel: params.get('d'),
         diagonal: params.get('x') === '1',
+        edgeMarks: params.get('m'),
         onPuzzleStateChange: grid => {
             document.body.dataset.currentSnapshot = grid.get('currentSnapshot');
             modelHelpers.persistPuzzleState(grid);
@@ -48,7 +50,7 @@ function initialGridFromURL () {
     }
 
     if (params.get('r') === "1") {
-        const puzzleStateKey = (grid.get('diagonal') ? 'save-x-' : 'save-') + grid.get('initialDigits')
+        const puzzleStateKey = puzzleSaveKey(grid.get('initialDigits'), grid.get('diagonal'), grid.get('edgeMarks'));
         grid = modelHelpers.restoreFromPuzzleState(grid, puzzleStateKey);
     }
 
@@ -492,6 +494,11 @@ function getDimensions(winSize) {
 function App() {
     const [grid, setGrid] = useState(initialGridFromURL);
     const [showColors, setShowColors] = useState(true);
+    const [edgeTool, setEdgeTool] = useState(null);
+    const placeEdge = useCallback(key => setGrid(current => {
+        if (current.get('mode') !== 'enter' || !edgeTool) return current;
+        return current.set('edgeMarks', toggleEdgeMark(current.get('edgeMarks'), key, edgeTool));
+    }), [edgeTool]);
     const [colorPreset, setColorPreset] = useState(null);
     const [highlightMode, setHighlightMode] = useState('original');
     const cycleHighlightMode = useCallback(() => setHighlightMode(nextHighlightMode), []);
@@ -587,7 +594,7 @@ function App() {
     const startButton = mode === 'enter'
         ? (
             <div className="buttons">
-                <a className="btn" href={'?s=' + modelHelpers.asDigits(grid) + (grid.get('diagonal') ? '&x=1' : '')} onClick={preStartCheck}>Start</a>
+                <a className="btn" href={'?s=' + modelHelpers.asDigits(grid) + (grid.get('diagonal') ? '&x=1' : '') + edgeMarkQuery(grid.get('edgeMarks'))} onClick={preStartCheck}>Start</a>
             </div>
         )
         : null;
@@ -636,6 +643,8 @@ function App() {
                     mouseDownHandler={mouseDownHandler}
                     mouseOverHandler={mouseOverHandler}
                     inputHandler={inputHandler}
+                    edgeTool={mode === 'enter' && !modalActive ? edgeTool : null}
+                    onPlaceEdge={placeEdge}
                 />
                 <div>
                     {
@@ -664,6 +673,16 @@ function App() {
                                     disabled={!!pausedAt || modalActive}
                                     width={dimensions.vkbdWidth}
                                 />
+                                {mode === 'enter' && <div className="edge-tool-panel" onMouseDown={e => e.stopPropagation()} style={{maxWidth: dimensions.vkbdWidth}}>
+                                    <p>Edge clues (visual only)</p>
+                                    <div className="edge-tool-buttons">
+                                        {[[null, 'Digits'], ...Object.entries(EDGE_SYMBOLS), ['erase', 'Erase']].map(([tool, label]) =>
+                                            <button type="button" key={tool || 'digits'} aria-pressed={edgeTool === tool}
+                                                onClick={() => setEdgeTool(tool)}>{label}</button>)}
+                                    </div>
+                                    <small>Select a symbol and click a shared cell edge. Click again to remove it.</small>
+                                </div>}
+                                {mode === 'solve' && grid.get('edgeMarks') && <p className="edge-tool-note" style={{maxWidth: dimensions.vkbdWidth}}>Custom clues are visual only. Check validates standard Sudoku conflicts, not variant rules.</p>}
                                 {startButton}
                             </>
                     }

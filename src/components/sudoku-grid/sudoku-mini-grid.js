@@ -1,6 +1,8 @@
 import './sudoku-grid.css';
 
 import GridLines from './grid-lines.js';
+import EdgeClues from './edge-clues';
+import calculateGridDimensions from './grid-dimensions';
 
 
 function DifficultyIndicator ({difficulty, showRatings}) {
@@ -62,6 +64,7 @@ function SudokuMiniGrid({puzzle, size='120px', showRatings}) {
                 <rect className="grid-bg" width="100%" height="100%" />
                 {puzzleDigits}
                 <GridLines cellSize={cellSize} marginSize={marginSize} />
+                {puzzle.edgeMarks && <EdgeClues dim={calculateGridDimensions(cellSize, marginSize, 72)} value={puzzle.edgeMarks} />}
                 <DifficultyIndicator difficulty={difficulty} showRatings={showRatings} />
             </svg>
         </div>
